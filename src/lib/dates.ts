@@ -5,3 +5,7 @@ export const formatDate = (d: Date) =>
 
 export const formatMonth = (d: Date) =>
   d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+// Compact form for timelines, e.g. "1 Aug 2026".
+export const formatShort = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });

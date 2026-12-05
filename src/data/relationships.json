@@ -1,6 +1,6 @@
 {
   "about": [
-    { "heading": "The work", "links": ["chapters", "notebook", "before-msc"] },
+    { "heading": "The work", "links": ["projects", "notebook"] },
     { "heading": "Outside the lab", "links": ["art", "no-fixed-point", "interests"] }
   ],
   "art": [{ "heading": "Outside the lab", "links": ["about", "no-fixed-point", "interests"] }],

@@ -1,12 +1,12 @@
 // Progressive enhancement: positions .sidenote elements into the shared
 // .sidebar rail, aligned with their trigger paragraph, on viewports wide
-// enough for .content-layout to be side-by-side (matches $container-
-// breakpoint in main.scss — keep these two in sync if that value moves).
+// enough for .content-layout to be side-by-side (matches
+// $breakpoint in _variables.scss — keep these two in sync if that value moves).
 // Below the breakpoint, or if anything here fails to find what it needs,
 // sidenotes are left as the plain in-flow blocks defined in _sidenote.scss.
 (function () {
-  var BREAKPOINT = 1100;
-  var RAIL_WIDTH = 220;
+  var BREAKPOINT = 860;   // $breakpoint in src/styles/_variables.scss
+  var RAIL_WIDTH = 260;   // $rail in src/styles/_variables.scss
   var GAP = 12;
 
   function reset(notes) {

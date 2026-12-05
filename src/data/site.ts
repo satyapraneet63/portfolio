@@ -9,9 +9,8 @@ export const SITE = {
 
 // Top navigation, in order. `href` must match the page's address.
 export const NAV = [
-  { name: 'Chapters', href: '/chapters/' },
+  { name: 'Projects', href: '/projects/' },
   { name: 'Notebook', href: '/notebook/' },
-  { name: 'Before the MSc', href: '/before-msc/' },
   { name: 'About', href: '/about/' },
   { name: 'Resumé', href: '/resume/' },
   { name: 'Contact', href: '/contact/' },
@@ -28,7 +27,6 @@ export const SOCIAL = [
 // Section index pages, addressable by key in relationships.json
 // (ordinary pages are addressed by the `key:` in their front matter).
 export const SECTIONS: Record<string, { title: string; href: string }> = {
-  chapters: { title: 'Chapters', href: '/chapters/' },
+  projects: { title: 'Projects', href: '/projects/' },
   notebook: { title: 'Notebook', href: '/notebook/' },
-  'before-msc': { title: 'Before the MSc', href: '/before-msc/' },
 };

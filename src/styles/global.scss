@@ -1,82 +1,203 @@
-
-@use "sass:color";
+// Site-wide styles: the "lab notebook" look (Monokai ground, squared paper,
+// margin notes). Toolkit pieces (code, sidenotes, figures, STL viewer) live in
+// their own partials, forwarded via _-sections-dir.scss. The home page's
+// front door carries its own styles in src/components/front-door/.
 @use "variables" as *;
 @use "-sections-dir";
 
-body, html {
-  background-color: $body-background;
-  color: $text-color;
+:root {
+  color-scheme: dark;
+  --bg: #{$bg}; --bg2: #{$bg2}; --ink: #{$ink}; --dim: #{$dim}; --line: #{$line};
+  --pink: #{$pink}; --green: #{$green}; --yellow: #{$yellow}; --cyan: #{$cyan};
+  --orange: #{$orange}; --purple: #{$purple};
+  --font-display: #{$font-display}; --font-body: #{$font-body}; --font-mono: #{$font-mono};
+  --header-h: 59px;
 }
 
-a {
-  color: $link-color;
+* { box-sizing: border-box; min-width: 0; }
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font: 16.5px/1.6 var(--font-body);
+  overflow-x: clip;
+  // Squared paper
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: fixed;
 }
 
-a:hover {
-  color: color.adjust($link-color, $lightness: 20%);
-}
+a { color: var(--cyan); text-underline-offset: 3px; }
+a:hover { color: var(--green); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
 
-.post-container {
-  background-color: $post-background;
-}
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.12; text-wrap: balance; }
+img { max-width: 100%; height: auto; }
+hr { border: 0; border-top: 1px dashed var(--line); margin: 2rem 0; }
+blockquote { margin: 1rem 0; padding: 0 16px; border-left: 3px solid var(--purple); color: var(--dim); }
+table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; background: var(--bg2); }
+th, td { border: 1px solid var(--line); padding: 10px 14px; text-align: left; vertical-align: top; }
+th { font-family: var(--font-display); }
 
-.post-content h1 {
-  color: $post-title-color;
-}
+.mono { font-family: var(--font-mono); font-size: 14px; }
+.dim { color: var(--dim); }
+.wrap { max-width: $wrap; margin: 0 auto; padding: 0 max(4vw, 16px); }
 
+/* ---------- Header ---------- */
 .site-header {
-  background-color: $body-background;
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--bg2) 88%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { display: flex; gap: 6px 18px; align-items: center; flex-wrap: wrap; min-height: 58px; }
+.brand {
+  font-family: var(--font-display); font-weight: 700; font-size: 18px;
+  color: var(--ink); text-decoration: none; margin-right: auto;
+}
+.brand b { color: var(--pink); }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.site-nav a { color: var(--dim); text-decoration: none; padding: 10px 2px; display: inline-block; }
+.site-nav a:hover { color: var(--yellow); }
+.site-nav a.active { color: var(--ink); box-shadow: inset 0 -2px 0 var(--pink); }
+.social { display: flex; gap: 2px; }
+.social a { color: var(--dim); padding: 10px 6px; }
+.social a:hover { color: var(--cyan); }
+
+/* ---------- Footer ---------- */
+.site-footer { padding: 40px 0 60px; color: var(--dim); border-top: 1px solid var(--line); background: var(--bg); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.site-footer a { color: var(--dim); }
+.site-footer a:hover { color: var(--cyan); }
+
+/* ---------- Page head (title block) ---------- */
+.page-head { padding-block: clamp(28px, 5vw, 56px) clamp(8px, 2vw, 20px); }
+.page-head .kicker { font-family: var(--font-mono); font-size: 14px; color: var(--orange); margin: 0 0 10px; }
+.page-head h1 { font-size: clamp(40px, 6vw, 64px); color: var(--pink); margin: 0; }
+.page-head .lede { color: var(--dim); font-size: 19px; max-width: 46ch; margin: 12px 0 0; }
+.meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 20px 0 0; font-family: var(--font-mono); font-size: 14px; }
+.meta dt { color: var(--dim); }
+.meta dd { margin: 0; }
+
+/* ---------- Body: text column + margin rail ---------- */
+.content-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) $rail;
+  gap: 40px;
+  padding-bottom: 64px;
+  position: relative; // sidenotes.js positions notes into the rail from here
+}
+.prose { max-width: 70ch; }
+.prose > * + * { margin-top: 0; }
+.prose h2 { font-size: 28px; margin: 36px 0 10px; color: var(--yellow); }
+.prose h3 { font-size: 21px; margin: 28px 0 8px; color: var(--cyan); }
+.prose img { display: block; margin: 20px 0; border-radius: 6px; }
+// Wide media (code-compare, figures, STL viewer, tables) may use the full column.
+.content-layout .wide, .code-compare, .model-viewer, figure.post-figure { max-width: none; }
+
+.sidebar { position: relative; }
+// Each sidebar block reads as a margin note.
+.sidebar-section {
+  border: 1px dashed var(--purple); border-radius: 6px;
+  padding: 12px 16px; margin: 0 0 18px; color: var(--dim);
+  font-size: 15px; background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+.sidebar-section:empty { display: none; }
+.sidebar-section h2 {
+  font-family: var(--font-mono); font-weight: 500; font-size: 13px;
+  color: var(--purple); margin: 0 0 6px;
+}
+.sidebar-section ul { list-style: none; margin: 0; padding: 0; }
+.sidebar-section li { margin: 0 0 4px; }
+.sidebar-section p { margin: 0 0 4px; }
+.sidebar-section.next { border-color: var(--cyan); }
+.sidebar-section.next h2 { color: var(--cyan); }
+
+@media (max-width: $breakpoint) {
+  .content-layout { grid-template-columns: 1fr; gap: 10px; }
 }
 
-.site-title a {
-  color: $title-color;
+/* ---------- Home sections ---------- */
+.home-section { padding-block: clamp(36px, 6vw, 80px); border-top: 1px dashed var(--line); }
+.home-section:first-of-type { border-top: 0; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+.sh h2 { font-size: clamp(28px, 3.4vw, 40px); margin: 0; }
+.sh .mono, .sh a { color: var(--dim); }
+
+/* Chapter cards */
+.chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ch {
+  display: flex; flex-direction: column;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  color: var(--ink); text-decoration: none; transition: transform .2s, border-color .2s;
 }
-.site-header a.menu-link {
-  color: $brand-color;
+.ch:hover { transform: translateY(-4px); border-color: var(--c); color: var(--ink); }
+.ch .ch-fig { display: block; width: 100%; aspect-ratio: 30 / 17; object-fit: cover; background: #191a16; margin: 0; border-radius: 0; }
+.ch .ch-body { padding: 18px 20px 22px; }
+.ch h3 { font-size: 24px; margin: 0 0 6px; color: var(--c); }
+.ch p { margin: 0; color: var(--dim); }
+.ch .mono { display: block; margin-bottom: 8px; color: var(--ink); }
+.live { color: var(--bg); background: var(--green); padding: 1px 7px; border-radius: 3px; }
+
+/* Notebook timeline */
+.nb { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 0 24px; }
+.nb .d { color: var(--orange); padding-top: 20px; text-align: right; font-family: var(--font-mono); font-size: 14px; }
+.nb .e { border-left: 2px solid var(--line); padding: 18px 0 18px 24px; position: relative; }
+.nb .e::before {
+  content: ""; position: absolute; left: -7px; top: 26px; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--bg); border: 2px solid var(--orange);
 }
-.site-header a.menu-link:hover {
-  color: color.adjust($brand-color, $lightness: 15%);
+.nb h3 { font-size: 20px; margin: 0; }
+.nb h3 a { color: var(--ink); text-decoration: none; }
+.nb h3 a:hover { color: var(--green); }
+.nb p { margin: 4px 0 0; color: var(--dim); }
+.pill { font-family: var(--font-mono); font-size: 13px; color: var(--purple); margin-right: 8px; }
+
+/* Two cards */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
+.card h3 { font-size: 22px; margin: 0 0 8px; }
+.card h3 a { color: inherit; text-decoration: none; }
+.card ul { margin: 0; padding-left: 18px; color: var(--dim); }
+.card p { margin: 0 0 8px; color: var(--dim); }
+
+@media (max-width: $breakpoint) {
+  .chapters, .two { grid-template-columns: 1fr; }
 }
-.site-header a.menu-link.active {
-  color: $title-color;
+@media (max-width: 600px) {
+  .nb { grid-template-columns: 1fr; }
+  .nb .d { text-align: left; padding: 14px 0 0 24px; border-left: 2px solid var(--line); }
+  .site-nav a { font-size: 15px; }
 }
-.site-header a.social-link {
-  color: $link-color;
+@media (prefers-reduced-motion: reduce) {
+  .ch { transition: none; }
+  .ch:hover { transform: none; }
 }
 
-.site-footer {
-  background-color: $body-background;
-  color: $text-color;
-}
+.after-h { font-size: 28px; color: var(--yellow); margin: 36px 0 10px; }
+.content-main > .chapters, .content-main > .nb { margin-top: 8px; }
 
-.footer {
-  background-color: $body-background;
-}
+// Keep the footer at the bottom on short pages.
+body { display: flex; flex-direction: column; min-height: 100svh; }
+body > main { flex: 1; }
 
+// sidenotes.js anchors notes to the right edge of .content-layout; inside a
+// .wrap that edge includes the side padding, so inset by the same amount.
+.wrap.content-layout .sidenote--positioned { right: max(4vw, 16px); }
 
-@media (max-width: 768px) {
-
-.dropbtn, .dropbtn:hover, .dropbtn:focus, .dropbtn:active {
-  background-color: $body-background;
+// Phones: a compact header that scrolls away, so the front door and the
+// text get the screen. Social links are still in the footer.
+@media (max-width: 600px) {
+  :root { --header-h: 84px; }
+  .site-header { position: static; }
+  .site-header .wrap { gap: 0 12px; min-height: 0; padding-top: 8px; padding-bottom: 4px; }
+  .brand { width: 100%; font-size: 17px; }
+  .site-nav { gap: 0 12px; }
+  .site-nav a { font-size: 14px; padding: 8px 0; }
+  .social { display: none; }
 }
-
-.dropbtn::before, .dropbtn::after, .dropbtn span {
-  background-color: $text-color;
-}
-.dropdown-content{
-  background-color: $body-background;
-}
-
-.dropdown-content a {
-  color: $link-color;
-}
-
-.dropdown-content a:hover, .dropdown-content a:focus {
-  background-color: $post-background;
-  color: color.adjust($brand-color, $lightness: 20%)
-}
-.dropdown-content a.active {
-  color: $title-color;
-  font-weight: bold;
-}
-}
+.sidebar-section ol.series-list { margin: 0; padding-left: 20px; }
+.sidebar-section ol.series-list strong { color: var(--ink); font-weight: 600; }

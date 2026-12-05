@@ -1,0 +1,53 @@
+---
+// /projects/<project>/ — one project, its series neighbours, and any
+// notebook entries tagged with it.
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import Timeline from '../../components/Timeline.astro';
+import { getNotebook } from '../../lib/notebook';
+import { getProjects, seriesOf } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all.map((project) => ({ params: { id: project.id }, props: { project, all } }));
+}
+
+const { project, all } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const series = seriesOf(project, all);
+const i = series.findIndex((p) => p.id === project.id);
+const prev = i > 0 ? series[i - 1] : undefined;
+const next = i >= 0 ? series[i + 1] : undefined;
+const entries = (await getNotebook()).filter((e) => e.data.categories.includes(project.id));
+
+const meta = [
+  d.when && { label: 'when', value: d.when },
+  d.with && { label: 'with', value: d.with },
+  d.code && { label: 'code', value: d.code.replace(/^https:\/\/github\.com\/[^/]+\//, ''), href: d.code },
+].filter(Boolean) as { label: string; value: string; href?: string }[];
+---
+<ArticleLayout title={d.title} description={d.subtitle} image={d.image}
+               kicker={`${project.label}${d.status === 'live' ? ' · live' : ''}`}
+               lede={d.subtitle} meta={meta}>
+  <Content />
+  <Fragment slot="after">
+    {entries.length > 0 && <h2 class="after-h">Notebook entries</h2>}
+    <Timeline entries={entries} />
+  </Fragment>
+  <Fragment slot="rail">
+    {series.length > 1 && (
+      <section class="sidebar-section">
+        <h2>{d.series} series</h2>
+        <ol class="series-list">
+          {series.map((p) => (
+            <li>{p.id === project.id ? <strong>{p.data.title}</strong> : <a href={`/projects/${p.id}/`}>{p.data.title}</a>}</li>
+          ))}
+        </ol>
+      </section>
+    )}
+    {next && <section class="sidebar-section next"><h2>next in the series</h2><a href={`/projects/${next.id}/`}>{next.data.title} →</a></section>}
+    {!next && prev && <section class="sidebar-section"><h2>previous in the series</h2><a href={`/projects/${prev.id}/`}>← {prev.data.title}</a></section>}
+    <section class="sidebar-section"><a href="/projects/">← All projects</a></section>
+  </Fragment>
+</ArticleLayout>

@@ -16,13 +16,14 @@ npm run build    # full build into dist/, fails loudly on broken front matter
 
 | You want to edit… | File(s) |
 |---|---|
-| A chapter (Puffball v1, Made of Life, Puffball v2) | `src/content/chapters/*.md` |
+| A project, old or new (Puffball, 3D printing, …). `series:`/`part:` group the Touch chapters | `src/content/projects/` |
 | A dated notebook entry (new file per entry, `YYYY-MM-DD-title.md`) | `src/content/notebook/` |
-| A pre-MSc project (3D printing, home server, …) | `src/content/before-msc/` |
 | About, Art, No Fixed Point, Interests, Résumé, Contact, Home | `src/pages/*.md` |
+| Home page headline over the live front door | front matter of `src/pages/index.md` |
+| The live front door itself (self-contained; delete the folder + one line in `src/layouts/HomeLayout.astro` to remove) | `src/components/front-door/` |
 | Top navigation, social links, site title | `src/data/site.ts` |
 | Sidebar cross-links between pages | `src/data/relationships.json` |
-| Colours, fonts, layout | `src/styles/` (`_variables.scss` holds the palette) |
+| Colours, fonts, layout | `src/styles/` (`_variables.scss` holds the palette, `global.scss` the lab-notebook look) |
 | Code-block colours | `src/styles/code-theme.json` |
 | Images, 3D models, PDFs | `public/assets/` (served at `/assets/...`) |
 | Old addresses that forward to new ones | `redirects` in `astro.config.mjs` |
@@ -38,4 +39,4 @@ The allowed front-matter fields for each kind of page are listed in
 - STL viewer — add `model: file.stl` (in `public/assets/models/`) to a notebook
   entry's front matter.
 
-Import a component at the top of the `.mdx` file, as `before-msc/website.mdx` does.
+Import a component at the top of the `.mdx` file, as `projects/website.mdx` does.

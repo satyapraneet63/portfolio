@@ -1,7 +1,7 @@
 ---
-order: 1
 title: "3D Printing"
 image: 3dprinter.JPEG
+date: 2025-10-06
 ---
 
 ## Building my own 3D printer: The beginning of my journey

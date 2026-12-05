@@ -1,0 +1,26 @@
+---
+// Cards for projects, newest first. Pass `projects` to show a subset.
+import ProjectFigure from './ProjectFigure.astro';
+import { getProjects, type Project } from '../lib/projects';
+
+interface Props { projects?: Project[] }
+const projects = Astro.props.projects ?? (await getProjects());
+---
+<div class="chapters">
+  {projects.map((p) => (
+    <a class="ch" href={`/projects/${p.id}/`} style={`--c:${p.accent}`}>
+      {p.data.image
+        ? <img class="ch-fig" src={`/assets/img/${p.data.image}`} alt="" loading="lazy" />
+        : <ProjectFigure id={p.id} n={p.n} title={p.data.title} />}
+      <div class="ch-body">
+        <span class="mono">
+          {p.label}
+          {p.data.status === 'live' && <> · <span class="live">live</span></>}
+          {p.data.status !== 'live' && p.data.when && <> · {p.data.when}</>}
+        </span>
+        <h3>{p.data.title}</h3>
+        {p.data.subtitle && <p>{p.data.subtitle}</p>}
+      </div>
+    </a>
+  ))}
+</div>

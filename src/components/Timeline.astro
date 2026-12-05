@@ -1,0 +1,22 @@
+---
+// Notebook entries as a dated timeline (home page and /notebook/).
+import type { CollectionEntry } from 'astro:content';
+import { formatShort } from '../lib/dates';
+
+interface Props { entries: CollectionEntry<'notebook'>[] }
+const { entries } = Astro.props;
+---
+{entries.length > 0 && (
+  <div class="nb">
+    {entries.map((e) => (
+      <>
+        <div class="d"><time datetime={e.data.date.toISOString()}>{formatShort(e.data.date)}</time></div>
+        <div class="e">
+          {e.data.categories.map((c) => <span class="pill">#{c}</span>)}
+          <h3><a href={`/notebook/${e.id}/`}>{e.data.title}</a></h3>
+          {e.data.summary && <p>{e.data.summary}</p>}
+        </div>
+      </>
+    ))}
+  </div>
+)}

@@ -1,12 +1,10 @@
 ---
 layout: ../layouts/HomeLayout.astro
 title: Home
+# Text over the live front door. Wrap a word in *asterisks* to colour it green.
+kicker: "MSc Creative Robotics · UAL CCI · London"
+headline: "I build things that *feel* touch, and things you can touch back."
+hint: "// touch it: stroke gently, hold still, or poke"
 ---
 
-Electronics engineer, self-taught maker, on my way to an MSc in Creative Robotics
-
-- [Chapters](/chapters/) — MSc work, one chapter per project
-- [Notebook](/notebook/) — short dated entries
-- [Before the MSc](/before-msc/) — 3D printing, home server, electronics
-- [About](/about/) — the full story
-- [Resumé](/resume/) / [Contact](/contact/)
+Electronics engineer, self-taught maker, on my way to an MSc in Creative Robotics.

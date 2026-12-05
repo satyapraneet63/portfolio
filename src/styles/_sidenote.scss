@@ -13,7 +13,7 @@
   vertical-align: super;
   font-size: 0.7em;
   line-height: 0;
-  color: $link-color;
+  color: $cyan;
 }
 .sidenote {
   display: block;
@@ -29,11 +29,17 @@
 }
 
 // Applied by sidenotes.js once it has computed a valid position; `top`
-// and `width` are set inline by the script (width matches .sidebar, 220px).
+// and `width` are set inline by the script (width matches the $rail column).
+// Positioned notes look like the other margin notes in the rail.
 .sidenote--positioned {
   position: absolute;
   right: 0;
   margin: 0;
-  padding-left: 10px;
-  font-size: 0.78rem;
+  padding: 12px 16px;
+  border: 1px dashed $purple;
+  border-radius: 6px;
+  background: rgba($bg, 0.85);
+  font-size: 0.85rem;
+  opacity: 1;
+  color: $dim;
 }

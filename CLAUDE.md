@@ -28,10 +28,13 @@ On the `astro-rebuild` branch Jekyll is gone; everything below this section that
 names Jekyll files (`_layouts/`, `_includes/`, `_sass/`, `_log/`, `pages/`) is
 history and describes `main` only. New layout: see README.md "Where things live".
 
-- Structure: Chapters (`src/content/chapters`, placeholders) + Notebook
-  (`src/content/notebook`, the old `_log`) + Before the MSc
-  (`src/content/before-msc`, the old `pages/log/*`) + About (old Who I Am) with
-  an "Outside the lab" sidebar group linking Art / No Fixed Point / Interests.
+- Structure (revised 2026-12-05, Satya's call): one **Projects** collection
+  (`src/content/projects`) holds old and new work on equal footing, newest first
+  by `date` (live first, undated last). The three MSc chapters are tagged
+  `series: Touch` + `part: N` and read as "Touch · part N of 3". No separate
+  Chapters / Before-the-MSc sections; Creative Robotics log dropped. Plus
+  Notebook (`src/content/notebook`, the old `_log`) and About (old Who I Am)
+  with an "Outside the lab" sidebar group linking Art / No Fixed Point / Interests.
 - Old URLs redirect (`redirects` in `astro.config.mjs`). `/feed.xml` kept.
 - Toolkit ported as MDX components: `Sidenote`, `CodeCompare`, `Figure`; the
   sidenote script is bundled only onto pages that use one. STL viewer unchanged
@@ -40,8 +43,16 @@ history and describes `main` only. New layout: see README.md "Where things live"
   earlier Rouge→Monokai mapping, including the contrast-lightened pink/purple.
 - Fonts and Font Awesome are self-hosted from npm; no Google Fonts/CDN request.
   three.js still comes from unpkg on STL pages only.
-- Open (with Satya): drop the hidden Creative Robotics log? Website page under
-  Before the MSc or Notebook? Next: step 3, the CA front door as its own island.
+- Lab-notebook look (A2, chosen 2026-12-05) applied site-wide: squared paper,
+  Space Grotesk / IBM Plex Sans / Plex Mono (self-hosted, replaces JetBrains),
+  sidebar sections styled as dashed margin notes, rail 260px, breakpoint 860px
+  (kept in sync with `src/scripts/sidenotes.js`). Every non-home page uses
+  `src/layouts/ArticleLayout.astro`.
+- Front door: `src/components/front-door/` (FrontDoor.astro + front-door.js,
+  unchanged from the approved module): nearly full height on mouse/trackpad
+  screens, ~84% on phones; cells ~3px desktop, ~2px phone. Touch is read locally only; nothing stored or sent.
+- Project dates for 3D printing / home server / website come from git history
+  (first post / first commit); electronics and ventures are undated.
 
 ## [From Studio] Sitemap (2026-07-23)
 

@@ -1,0 +1,142 @@
+---
+// The live front door: a touchable cellular automaton filling the first
+// screen of the home page. Self-contained module: this folder holds
+// everything it needs (markup, styles, script). To remove it, delete this
+// folder and the one <FrontDoor /> line in src/layouts/HomeLayout.astro.
+//
+// Privacy: touch is read in the visitor's browser only. Nothing is recorded,
+// stored or sent anywhere.
+
+interface Props {
+  kicker?: string;
+  headline?: string;      // wrap a word in *asterisks* to colour it green
+  hint?: string;
+  next?: { href: string; label: string };
+}
+const {
+  kicker = '',
+  headline = '',
+  hint = '// touch it: stroke gently, hold still, or poke',
+  next = { href: '#projects', label: '↓ projects, notebook, about' },
+} = Astro.props;
+
+// "*feel*" -> <span>feel</span>, everything else escaped as plain text.
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
+---
+<div class="fd">
+  <div class="fd-canvas" data-front-door
+       role="img" aria-label="A living cellular automaton. Stroke gently, hold still, or poke it."></div>
+  <div class="fd-ov">
+    <div>
+      {kicker && <p class="fd-kicker">{kicker}</p>}
+      {headline && <h1 set:html={headlineHtml} />}
+      <p class="fd-hint">{hint}</p>
+    </div>
+    <div>
+      <div class="fd-readout" aria-live="off" hidden>
+        <span class="fd-k" data-kind>resting <em>· nobody here</em></span>
+        <div class="fd-ramp" title="calm (Conway) to wild (Spirals)"><i data-mark></i></div>
+        <span class="fd-n" data-nums>0 px/s · 0 jabs</span>
+      </div>
+      <a class="fd-next" href={next.href}>{next.label}</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountFrontDoor } from './front-door.js';
+
+  // Plain-words gloss for each reading the automaton reports.
+  const NOTES: Record<string, string> = {
+    resting: 'nobody here', listening: 'waiting', stroking: 'gentle',
+    holding: 'soothing', swiping: 'restless', poked: 'startled', agitated: 'too much',
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('.fd')) {
+    const el = root.querySelector<HTMLElement>('[data-front-door]')!;
+    const readout = root.querySelector<HTMLElement>('.fd-readout')!;
+    const kind = root.querySelector<HTMLElement>('[data-kind]')!;
+    const mark = root.querySelector<HTMLElement>('[data-mark]')!;
+    const nums = root.querySelector<HTMLElement>('[data-nums]')!;
+    let shown = '';
+    readout.hidden = false; // only shown once the script is running
+
+    mountFrontDoor(el, {
+      // Cell size in screen px: about 2 on phones, 3 on laptops and desktops.
+      cellMin: 2, cellMax: 3, columnsTarget: 480,
+      onRead(r: { kind: string; mood: number; speed: number; jabs: number }) {
+        if (r.kind !== shown) {
+          shown = r.kind;
+          kind.textContent = r.kind + ' ';
+          const em = document.createElement('em');
+          em.textContent = '· ' + (NOTES[r.kind] ?? '');
+          kind.append(em);
+        }
+        mark.style.left = `calc(${(Math.min(1, Math.max(0, r.mood)) * 100).toFixed(1)}% - 1px)`;
+        nums.textContent = `${r.speed} px/s · ${r.jabs} jab${r.jabs === 1 ? '' : 's'}`;
+      },
+    });
+  }
+</script>
+
+<style>
+  .fd {
+    position: relative;
+    /* 84% of the screen minus the sticky header, so the next section peeks in. */
+    height: calc(84svh - var(--header-h, 59px));
+    min-height: 420px;
+    background: #1d1e1a;
+  }
+  /* Mouse/trackpad screens: nearly full height (the wheel scrolls past it
+     anyway), leaving a thin strip so the next section still shows. */
+  @media (hover: hover) and (pointer: fine) {
+    .fd { height: calc(100svh - var(--header-h, 59px) - 28px); }
+    border-bottom: 1px solid var(--line);
+  }
+  .fd-canvas { position: absolute; inset: 0; }
+  .fd-ov {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: clamp(18px, 3vw, 36px) max(4vw, 16px) clamp(16px, 2.5vw, 28px);
+  }
+  .fd-ov :global(h1) {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5.4vw, 64px);
+    line-height: 1.08;
+    max-width: 16ch;
+    margin: 0;
+    text-wrap: balance;
+    text-shadow: 0 2px 22px #000c;
+  }
+  .fd-ov :global(h1 span) { color: var(--green); }
+  .fd-kicker, .fd-hint, .fd-readout, .fd-next { font-family: var(--font-mono); font-size: 14px; }
+  .fd-kicker { color: var(--orange); margin: 0 0 10px; text-shadow: 0 1px 8px #000; }
+  .fd-hint { color: var(--ink); opacity: .85; margin: 12px 0 0; text-shadow: 0 1px 10px #000; }
+  .fd-readout {
+    pointer-events: auto;
+    display: grid; grid-template-columns: auto minmax(120px, 1fr) auto;
+    gap: 6px 18px; align-items: center;
+    background: #1d1e1acc; border: 1px solid var(--line); border-radius: 6px;
+    padding: 10px 14px; max-width: 760px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .fd-readout[hidden] { display: none; }
+  .fd-k { color: var(--ink); white-space: nowrap; }
+  .fd-k :global(em) { font-style: normal; color: var(--dim); }
+  .fd-ramp {
+    position: relative; height: 8px; border-radius: 4px;
+    background: linear-gradient(90deg, #A6E22E, #66D9EF, #AE81FF, #F92672, #FD971F);
+  }
+  .fd-ramp i {
+    position: absolute; top: -4px; left: 0; width: 3px; height: 16px;
+    background: var(--ink); box-shadow: 0 0 0 2px #1d1e1a; transition: left .15s linear;
+  }
+  .fd-n { color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fd-next { color: var(--dim); text-decoration: none; pointer-events: auto; padding: 10px 0; display: inline-block; }
+  .fd-next:hover { color: var(--green); }
+  @media (max-width: 860px) {
+    .fd-readout { grid-template-columns: 1fr auto; }
+    .fd-ramp { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

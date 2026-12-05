@@ -1,17 +1,6 @@
-// Forwards every partial in src/styles/ so global.scss pulls them all in.
-// @forward re-exports each partial's plain CSS rules, so `@use`-ing this
-// file from main.scss emits all of them, same as the old @import list did.
-@forward "base";
+// Forwards the toolkit partials so global.scss pulls them all in.
 @forward "code";
 @forward "code-compare";
-@forward "default";
 @forward "figure";
-@forward "footer";
-@forward "header";
 @forward "model-viewer";
-@forward "page";
-@forward "post";
-@forward "sidebar";
 @forward "sidenote";
-@forward "social-icons";
-// SCSS files roughly correspond to HTML files in _includes and _layouts

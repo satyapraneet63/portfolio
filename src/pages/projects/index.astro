@@ -1,0 +1,9 @@
+---
+// /projects/ — every project, old and new, newest first.
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import ProjectCards from '../../components/ProjectCards.astro';
+---
+<ArticleLayout title="Projects" kicker="// newest first"
+               lede="Everything I've built, before the MSc and during it, on equal footing.">
+  <Fragment slot="after"><ProjectCards /></Fragment>
+</ArticleLayout>

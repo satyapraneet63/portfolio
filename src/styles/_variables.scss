@@ -1,42 +1,27 @@
-// Site-wide variables, forwarded to every partial that needs them via
-// `@use "variables" as *;`. Previously lived at the top of main.scss and
-// were reachable implicitly through @import's shared global scope; @use
-// requires each dependent file to opt in explicitly instead.
-$base-font-family: 'JetBrains Mono', monospace;
-$body-font-family: 'JetBrains Mono', monospace;
-$code-font-family: "Source Code Pro", monospace;
+// Site palette and sizes (Sass side). The same colours are exposed to plain
+// CSS as custom properties in global.scss (:root), which most rules use.
 
-/*$brand-color: black;*/
+// Monokai ground and accents
+$bg: #272822;
+$bg2: #1e1f1c;          // panels, cards
+$ink: #F8F8F2;
+$dim: #a8a89c;
+$line: #3e3d32;         // squared paper, borders
+$pink: #F92672;
+$green: #A6E22E;
+$yellow: #E6DB74;
+$cyan: #66D9EF;
+$orange: #FD971F;
+$purple: #AE81FF;
 
-$body-background: #272822;
-$text-color: #F8F8F2;
-$brand-color: #F92672;
-$link-color: #66D9EF;
-$code-font-color: #A6E22E;
-$post-background: #3E3D32;
-$title-color: #E6DB74;
-$container-width: clamp(1000px, 72vw, 1440px);
-$container-breakpoint: 1100px;
-$tablet-width: 600px;
-$phone-width: 480px;
-$post-title-color: #AE81FF;
-
-$header-thickness: 56px;
-
-$icon-transition-time: 0.5s;
-$envelope-color: #f39c12;
-$twitter-color: #00aced;
-$instagram-color: #375989;
-$github-color: #343434;
-$linkedin-color: #0073a4;
-$facebook-color: #3d5b99;
-$google-color: #e64a41;
-$pinterest-color: #bd081c;
-$medium-color: #00AB6C;
-$codepen-color: black;
-$rss-color: #ff6600;
-
-// Shared with the code-block styling (_code.scss); also reused by
-// _model-viewer.scss and _sidenote.scss for their own dark panels.
+// Code panels (also used by the STL viewer and sidenotes)
 $code-background: #49483e;
 $code-comment-color: #75715e;
+
+$font-display: "Space Grotesk", system-ui, sans-serif;
+$font-body: "IBM Plex Sans", system-ui, sans-serif;
+$font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+$wrap: 1180px;              // page width
+$rail: 260px;               // sidebar / margin-note column
+$breakpoint: 860px;         // below this, sidebar stacks under the text (keep in sync with src/scripts/sidenotes.js)

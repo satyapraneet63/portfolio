@@ -12,39 +12,37 @@ const notebook = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    // Optional: links the entry to a Before-the-MSc project page, e.g. [website].
+    // Optional: links the entry to a project page by its file name, e.g. [website].
     categories: z.array(z.string()).default([]),
     // Optional 3D model (file in public/assets/models/) shown with the STL viewer.
     model: z.string().optional(),
     model_attribution: z.string().optional(),
     model_preview: z.string().optional(), // file in public/assets/img/
     image: z.string().optional(),         // file in public/assets/img/
+    summary: z.string().optional(),       // one line shown in timelines
   }),
 });
 
-// Pre-MSc projects (3D printing, home server, ...). One file per project.
-const beforeMsc = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/before-msc' }),
+// Projects: everything, old and new, treated the same. One file per project.
+// Listed newest first by `date`; undated projects go at the end.
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    subtitle: z.string().optional(),      // one line under the title and on its card
+    date: z.coerce.date().optional(),     // roughly when it started; sets the order
+    when: z.string().optional(),          // shown as written, e.g. "25 Oct – 4 Dec 2026"
+    status: z.enum(['draft', 'live', 'done']).default('draft'), // 'live' shows a badge
+    // A series groups projects that read in order, e.g. series: Touch, part: 1
+    series: z.string().optional(),
+    part: z.number().optional(),
+    code: z.string().url().optional(),    // link to the repo
+    with: z.string().optional(),          // collaborators / credits
+    // Card picture and link preview: a file in public/assets/img/. Without
+    // one, the card shows a small drawn figure (src/components/ProjectFigure.astro).
     image: z.string().optional(),
-    // Lower numbers are listed first.
-    order: z.number().default(100),
-    // true = page is kept but not listed or built (parked).
-    hidden: z.boolean().default(false),
+    hidden: z.boolean().default(false),   // true = kept in the folder but not published
   }),
 });
 
-// MSc chapters. One file per chapter.
-const chapters = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/chapters' }),
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string().optional(),
-    order: z.number(),
-    status: z.enum(['draft', 'live', 'done']).default('draft'),
-    image: z.string().optional(),
-  }),
-});
-
-export const collections = { notebook, 'before-msc': beforeMsc, chapters };
+export const collections = { notebook, projects };

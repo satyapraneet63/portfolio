@@ -1,19 +1,36 @@
 ---
-// Home page. Step 3 replaces the top of this with the live CA front door.
+// Home page: the live front door, then Projects (newest six), Notebook,
+// and the About card. Headline text lives in src/pages/index.md.
 import BaseLayout from './BaseLayout.astro';
-import EntryList from '../components/EntryList.astro';
+import FrontDoor from '../components/front-door/FrontDoor.astro';
+import ProjectCards from '../components/ProjectCards.astro';
+import Timeline from '../components/Timeline.astro';
 import { getNotebook } from '../lib/notebook';
+import { getProjects } from '../lib/projects';
 
 const { frontmatter } = Astro.props;
 const recent = (await getNotebook()).slice(0, 5);
+const projects = await getProjects();
+const latest = projects.slice(0, 6);
 ---
 <BaseLayout title={frontmatter.title}>
-  <div class="page-content">
-    <article>
+  <FrontDoor kicker={frontmatter.kicker} headline={frontmatter.headline} hint={frontmatter.hint} />
+
+  <section class="home-section" id="projects"><div class="wrap">
+    <div class="sh"><h2>Projects</h2><a class="mono" href="/projects/">// newest first, all {projects.length} →</a></div>
+    <ProjectCards projects={latest} />
+  </div></section>
+
+  <section class="home-section" id="notebook"><div class="wrap">
+    <div class="sh"><h2>Notebook</h2><a class="mono" href="/notebook/">// small dated entries, all of them →</a></div>
+    <Timeline entries={recent} />
+  </div></section>
+
+  <section class="home-section" id="about"><div class="wrap">
+    <div class="card">
+      <h3 style="color:var(--purple)"><a href="/about/">About · outside the lab</a></h3>
       <slot />
-    </article>
-    <EntryList entries={recent} heading="From the Notebook" class="log-teaser">
-      <a href="/notebook/" class="log-teaser-link">See the full notebook &rarr;</a>
-    </EntryList>
-  </div>
+      <p><a href="/about/">About</a> · <a href="/art/">Art</a> · <a href="/no-fixed-point/">No Fixed Point</a> · <a href="/interests/">Interests</a></p>
+    </div>
+  </div></section>
 </BaseLayout>
