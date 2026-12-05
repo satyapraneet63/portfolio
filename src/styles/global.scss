@@ -96,7 +96,7 @@ th { font-family: var(--font-display); }
 .prose h3 { font-size: 21px; margin: 28px 0 8px; color: var(--cyan); }
 .prose img { display: block; margin: 20px 0; border-radius: 6px; }
 // Wide media (code-compare, figures, STL viewer, tables) may use the full column.
-.content-layout .wide, .code-compare, .model-viewer, figure.post-figure { max-width: none; }
+.content-layout .wide, .code-compare, figure.post-figure { max-width: none; }
 
 .sidebar { position: relative; }
 // Each sidebar block reads as a margin note.
@@ -201,3 +201,14 @@ body > main { flex: 1; }
 }
 .sidebar-section ol.series-list { margin: 0; padding-left: 20px; }
 .sidebar-section ol.series-list strong { color: var(--ink); font-weight: 600; }
+.page-head .summary { color: var(--ink); max-width: 62ch; margin: 12px 0 0; }
+.page-hero { padding-bottom: 8px; }
+.sidebar-section strong { color: var(--ink); font-weight: 600; }
+.prose details { margin: 24px 0; color: var(--dim); }
+.prose summary { cursor: pointer; color: var(--ink); font-family: var(--font-display); }
+
+// Work-in-progress chapters: a dashed margin-note style banner above the text.
+.wip-note {
+  font-family: var(--font-mono); font-size: 14px; color: var(--orange);
+  border: 1px dashed var(--orange); border-radius: 4px; padding: 10px 14px;
+}

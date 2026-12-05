@@ -37,20 +37,43 @@ history and describes `main` only. New layout: see README.md "Where things live"
   with an "Outside the lab" sidebar group linking Art / No Fixed Point / Interests.
 - Old URLs redirect (`redirects` in `astro.config.mjs`). `/feed.xml` kept.
 - Toolkit ported as MDX components: `Sidenote`, `CodeCompare`, `Figure`; the
-  sidenote script is bundled only onto pages that use one. STL viewer unchanged
-  (front matter `model:` on a notebook entry).
+  sidenote script is bundled only onto pages that use one. STL viewer replaced
+  (5 Dec) by the Studio's `src/components/stl-viewer/` (StlViewer.astro, three
+  0.187.0 from npm, bundled only onto pages with a model; no unpkg). Front matter
+  is still `model:` / `model_preview:` / `model_attribution:` on a notebook entry.
+  Models over 5 MB get `load="click"` (tap to load) so nobody downloads them by
+  scrolling. Old `model-viewer.js` and `_model-viewer.scss` removed.
 - Code colours: custom Shiki theme `src/styles/code-theme.json` reproducing the
   earlier Rouge→Monokai mapping, including the contrast-lightened pink/purple.
 - Fonts and Font Awesome are self-hosted from npm; no Google Fonts/CDN request.
-  three.js still comes from unpkg on STL pages only.
+  three.js is bundled from npm too.
 - Lab-notebook look (A2, chosen 2026-12-05) applied site-wide: squared paper,
   Space Grotesk / IBM Plex Sans / Plex Mono (self-hosted, replaces JetBrains),
   sidebar sections styled as dashed margin notes, rail 260px, breakpoint 860px
   (kept in sync with `src/scripts/sidenotes.js`). Every non-home page uses
   `src/layouts/ArticleLayout.astro`.
-- Front door: `src/components/front-door/` (FrontDoor.astro + front-door.js,
-  unchanged from the approved module): nearly full height on mouse/trackpad
-  screens, ~84% on phones; cells ~3px desktop, ~2px phone. Touch is read locally only; nothing stored or sent.
+- Front door: `src/components/front-door/` (FrontDoor.astro + front-door.js v2,
+  unchanged from the Studio module; see its CHANGELOG in project files): six-state
+  ladder, cellMin 1.5 / cellMax 3 / columnsTarget 560, pause button (WCAG 2.2.2),
+  keyboard + screen-reader support and reduced motion built into the module.
+  Nearly full height on mouse/trackpad screens, ~84% on phones. Touch is read
+  locally only; nothing stored or sent.
+- Touch chapters (Claude-written drafts, 5 Dec) are in `src/content/projects/`.
+  `draft: true` now means **work in progress**: published in full with a WIP kicker
+  and banner (Satya OK'd public WIP, 5 Dec). `<!-- TODO -->` comments are stripped
+  from built HTML by the `strip-html-comments` hook in `astro.config.mjs` (but the
+  repo is public, so keep comments free of anything private). Puffball v1 embeds the
+  "squeeze it" explainer via `interactive: puffball-v1`
+  (`src/components/puffball-explainer/`).
+- Puffball teammates are **not named** anywhere (Satya, 5 Dec): "teammates" only,
+  team entries use `name: "Teammate"`, and the meta line shows "2 teammates".
+- Front door text is "poison" to the CA (Satya, 5 Dec): elements marked
+  `data-poison` in FrontDoor.astro are traced letter by letter into a mask, and no
+  cell can live under a letter (plus a small halo). This replaces any overlay or
+  label behind the text. `poison`/`poisonHalo` options and `door.updatePoison()`
+  were added to front-door.js for this.
+- No separate static / no-JS versions of interactive pieces (Satya, 5 Dec): assume
+  a modern browser. Keep reduced-motion and pause support.
 - Project dates for 3D printing / home server / website come from git history
   (first post / first commit); electronics and ventures are undated.
 

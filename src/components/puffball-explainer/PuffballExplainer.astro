@@ -1,0 +1,23 @@
+---
+// "Squeeze it": interactive explainer of how Puffball v1 reads a squeeze,
+// chirps and drives its legs. Self-contained module: this folder holds
+// everything. What is measured vs. illustrative is listed at the top of
+// puffball-explainer.js and in the notes below. Nothing is recorded or sent.
+---
+<div class="pbx-wrap">
+  <div data-puffball></div>
+  <noscript><p class="dim">The interactive Puffball explainer needs JavaScript.</p></noscript>
+  <p class="pbx-caveat mono">// sensor values, thresholds, chirp and gaits are from the project; the air
+  model, leg corners and leak speed are illustrative. The gait code never ran on the finished robot.</p>
+</div>
+<script>
+  import { mountPuffball } from './puffball-explainer.js';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-puffball]')) mountPuffball(el);
+</script>
+<style>
+  .pbx-wrap { margin: 8px 0 28px; }
+  .pbx-caveat { color: var(--dim); margin: 10px 0 0; font-size: 13px; }
+  .pbx-wrap :global(.pbx) {
+    --pbx-sans: var(--font-body); --pbx-mono: var(--font-mono);
+  }
+</style>

@@ -1,0 +1,107 @@
+/* stl-viewer: styles. Everything is scoped under .stlv.
+   Theme by overriding these custom properties on .stlv or any parent. */
+.stlv {
+  --stlv-bg: #1e1f1c;
+  --stlv-ink: #f8f8f2;
+  --stlv-dim: #a8a89c;
+  --stlv-line: #3e3d32;
+  --stlv-grid: #3e3d32;
+  --stlv-grid-strong: #57564a;
+  --stlv-accent: #f92672;   /* pink */
+  --stlv-dim-colour: #e6db74;  /* size box (yellow) */
+  --stlv-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --stlv-radius: 8px;
+
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(120% 90% at 50% 35%, #2a2b25 0%, var(--stlv-bg) 70%);
+  border: 1px solid var(--stlv-line);
+  border-radius: var(--stlv-radius);
+  overflow: hidden;
+  color: var(--stlv-ink);
+  font-family: var(--stlv-mono);
+  font-size: 12.5px;
+  line-height: 1.3;
+  isolation: isolate;
+}
+.stlv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; outline: none; }
+.stlv-canvas:active { cursor: grabbing; }
+.stlv--measuring .stlv-canvas { cursor: crosshair; }
+
+.stlv-status {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; gap: 8px; justify-items: center; text-align: center;
+  color: var(--stlv-dim); pointer-events: none; z-index: 2;
+}
+.stlv--measuring .stlv-status { top: 14px; transform: translateX(-50%); color: var(--stlv-accent); }
+.stlv-status[hidden] { display: none; }
+.stlv-status-text::before { content: "// "; opacity: .6; }
+.stlv-progress { width: min(220px, 60vw); height: 4px; border-radius: 2px; background: var(--stlv-line); overflow: hidden; }
+.stlv-progress[hidden] { display: none; }
+.stlv-progress i { display: block; height: 100%; width: 0; background: var(--stlv-accent); transition: width .12s linear; }
+
+.stlv button {
+  font: inherit; color: var(--stlv-ink); background: #1d1e1acc;
+  border: 1px solid var(--stlv-line); border-radius: 4px;
+  padding: 6px 10px; min-height: 32px; cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.stlv button:hover { border-color: var(--stlv-dim); }
+.stlv button:focus-visible { outline: 2px solid #e6db74; outline-offset: 2px; }
+.stlv button[aria-pressed="true"] { color: #1d1e1a; background: var(--stlv-accent); border-color: var(--stlv-accent); }
+
+.stlv-load { pointer-events: auto; }
+.stlv-activate {
+  position: absolute; left: 50%; top: 50px; transform: translateX(-50%); z-index: 3;
+  color: var(--stlv-accent) !important; border-color: var(--stlv-accent) !important;
+}
+.stlv-activate[hidden] { display: none; }
+
+.stlv-bar {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: calc(100% - 20px);
+}
+.stlv-bar[hidden] { display: none; }
+
+.stlv-read {
+  position: absolute; left: 10px; bottom: 10px; right: 10px; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--stlv-dim); pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.stlv-read[hidden] { display: none; }
+.stlv-read span + span::before { content: "· "; color: var(--stlv-line); margin-left: -8px; }
+.stlv-read .stlv-credit { flex-basis: 100%; font-style: italic; opacity: .8; }
+.stlv-read .stlv-credit::before { content: none; }
+
+.stlv-labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.stlv-label {
+  position: absolute; left: 0; top: 0; white-space: nowrap;
+  padding: 2px 6px; border-radius: 3px; background: #1d1e1ae6; border: 1px solid currentColor;
+  font-variant-numeric: tabular-nums;
+}
+.stlv-label--dim { color: var(--stlv-dim-colour); }
+.stlv-label--measure { color: var(--stlv-accent); font-weight: 500; }
+
+/* Phones: idle viewer shows a soft pink edge once it's "in hand" */
+.stlv--active { border-color: color-mix(in srgb, var(--stlv-accent) 45%, var(--stlv-line)); }
+
+.stlv--full {
+  position: fixed; inset: 0; z-index: 1000; aspect-ratio: auto; width: 100vw; height: 100svh;
+  border-radius: 0; border: 0;
+}
+html.stlv-lock, html.stlv-lock body { overflow: hidden; }
+
+.stlv--fallback { aspect-ratio: auto; min-height: 120px; background: none; }
+.stlv-fallback-img { display: block; width: 100%; height: auto; }
+
+@media (max-width: 520px) {
+  .stlv { aspect-ratio: 1 / 1; font-size: 11.5px; }
+  .stlv button { padding: 4px 6px; min-height: 30px; font-size: 11px; }
+  .stlv-bar { top: 8px; right: 8px; left: 8px; max-width: none; gap: 4px; flex-wrap: nowrap; justify-content: space-between; }
+  .stlv-read span:nth-child(3), .stlv-read span:nth-child(4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stlv-progress i { transition: none; }
+}

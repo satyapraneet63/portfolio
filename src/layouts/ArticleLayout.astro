@@ -4,6 +4,7 @@
 //   slot (default)  the article text
 //   slot "after"    things under the text, e.g. a timeline of entries
 //   slot "rail"     margin notes: <section class="sidebar-section">…</section>
+//   slot "hero"     full-width piece between the title block and the text
 //   slot "head"     extra tags for <head>
 import BaseLayout from './BaseLayout.astro';
 
@@ -13,16 +14,18 @@ interface Props {
   image?: string;
   kicker?: string;
   lede?: string;
+  summary?: string;
   meta?: { label: string; value: string; href?: string }[];
 }
-const { title, description, image, kicker, lede, meta = [] } = Astro.props;
+const { title, description, image, kicker, lede, summary, meta = [] } = Astro.props;
 ---
-<BaseLayout title={title} description={description ?? lede} image={image}>
+<BaseLayout title={title} description={description ?? summary ?? lede} image={image}>
   <slot name="head" slot="head" />
   <div class="wrap page-head">
     {kicker && <p class="kicker">{kicker}</p>}
     <h1>{title}</h1>
     {lede && <p class="lede">{lede}</p>}
+    {summary && <p class="summary">{summary}</p>}
     {meta.length > 0 && (
       <dl class="meta">
         {meta.map((m) => (
@@ -34,6 +37,7 @@ const { title, description, image, kicker, lede, meta = [] } = Astro.props;
       </dl>
     )}
   </div>
+  {Astro.slots.has('hero') && <div class="wrap page-hero"><slot name="hero" /></div>}
   <div class="wrap content-layout">
     <div class="content-main">
       <article class="prose"><slot /></article>

@@ -4,6 +4,7 @@
 import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import Timeline from '../../components/Timeline.astro';
+import PuffballExplainer from '../../components/puffball-explainer/PuffballExplainer.astro';
 import { getNotebook } from '../../lib/notebook';
 import { getProjects, seriesOf } from '../../lib/projects';
 
@@ -13,23 +14,35 @@ export async function getStaticPaths() {
 }
 
 const { project, all } = Astro.props;
-const { Content } = await render(project);
 const d = project.data;
+// `draft: true` = work in progress: published in full, with a clear label.
+const wip = d.draft;
+const { Content } = await render(project);
 const series = seriesOf(project, all);
 const i = series.findIndex((p) => p.id === project.id);
 const prev = i > 0 ? series[i - 1] : undefined;
 const next = i >= 0 ? series[i + 1] : undefined;
 const entries = (await getNotebook()).filter((e) => e.data.categories.includes(project.id));
 
-const meta = [
+type Row = { label: string; value: string; href?: string };
+const rows: (Row | false | undefined | '')[] = [
   d.when && { label: 'when', value: d.when },
+  d.statusNote && { label: 'status', value: d.statusNote },
+  d.course && { label: 'for', value: d.course },
+  d.kind && { label: 'kind', value: d.kind },
+  d.role && { label: 'my part', value: d.role },
+  d.team.length > 0 && { label: 'with', value: `${d.team.length} teammate${d.team.length === 1 ? '' : 's'}` },
   d.with && { label: 'with', value: d.with },
+  d.stack.length > 0 && { label: 'stack', value: d.stack.join(', ') },
   d.code && { label: 'code', value: d.code.replace(/^https:\/\/github\.com\/[^/]+\//, ''), href: d.code },
-].filter(Boolean) as { label: string; value: string; href?: string }[];
+];
+const meta = rows.filter(Boolean) as Row[];
+const kicker = `${project.label}${d.status === 'live' ? ' · live' : ''}${wip ? ' · work in progress' : ''}`;
 ---
-<ArticleLayout title={d.title} description={d.subtitle} image={d.image}
-               kicker={`${project.label}${d.status === 'live' ? ' · live' : ''}`}
-               lede={d.subtitle} meta={meta}>
+<ArticleLayout title={d.title} image={d.image} kicker={kicker}
+               lede={d.subtitle} summary={d.summary} meta={meta}>
+  {d.interactive === 'puffball-v1' && <PuffballExplainer slot="hero" />}
+  {wip && <p class="wip-note">Work in progress: this chapter is still being written, so expect gaps and changes.</p>}
   <Content />
   <Fragment slot="after">
     {entries.length > 0 && <h2 class="after-h">Notebook entries</h2>}
@@ -44,6 +57,19 @@ const meta = [
             <li>{p.id === project.id ? <strong>{p.data.title}</strong> : <a href={`/projects/${p.id}/`}>{p.data.title}</a>}</li>
           ))}
         </ol>
+      </section>
+    )}
+    {d.lenses && (
+      <section class="sidebar-section">
+        <h2>two lenses</h2>
+        {d.lenses.quantitative && <p><strong>Quantitative.</strong> {d.lenses.quantitative}</p>}
+        {d.lenses.qualitative && <p><strong>Qualitative.</strong> {d.lenses.qualitative}</p>}
+      </section>
+    )}
+    {d.team.length > 0 && (
+      <section class="sidebar-section">
+        <h2>team</h2>
+        {d.team.map((t) => <p><strong>{t.name}</strong>{t.role && <>: {t.role}</>}</p>)}
       </section>
     )}
     {next && <section class="sidebar-section next"><h2>next in the series</h2><a href={`/projects/${next.id}/`}>{next.data.title} →</a></section>}

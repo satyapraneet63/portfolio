@@ -3,12 +3,38 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import codeTheme from './src/styles/code-theme.json' with { type: 'json' };
+
+// After a build, removes <!-- HTML comments --> from every page, so TODO
+// notes written as comments in Markdown never reach the published site.
+// (They still show in the page source during `npm run dev`.)
+const stripHtmlComments = {
+  name: 'strip-html-comments',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      const walk = async (d) => {
+        for (const e of await readdir(d, { withFileTypes: true })) {
+          const p = join(d, e.name);
+          if (e.isDirectory()) await walk(p);
+          else if (e.name.endsWith('.html')) {
+            const html = await readFile(p, 'utf8');
+            const out = html.replace(/<!--[\s\S]*?-->/g, '');
+            if (out !== html) await writeFile(p, out);
+          }
+        }
+      };
+      await walk(fileURLToPath(dir));
+    },
+  },
+};
 
 export default defineConfig({
   site: 'https://satya.praneet.uk',
 
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap(), stripHtmlComments],
 
   markdown: {
     // Code blocks are coloured at build time (no JavaScript sent to visitors).

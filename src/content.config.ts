@@ -42,6 +42,20 @@ const projects = defineCollection({
     // one, the card shows a small drawn figure (src/components/ProjectFigure.astro).
     image: z.string().optional(),
     hidden: z.boolean().default(false),   // true = kept in the folder but not published
+    // draft: true = work in progress: published, with a WIP label on the page.
+    draft: z.boolean().default(false),
+    summary: z.string().optional(),
+    updated: z.coerce.date().optional(),
+    statusNote: z.string().optional(),    // free text, e.g. "Submitted 2 Dec 2026"
+    course: z.string().optional(),        // module / course it was for
+    kind: z.string().optional(),          // e.g. "Team project"
+    role: z.string().optional(),          // what I did
+    team: z.array(z.object({ name: z.string(), role: z.string().optional() })).default([]),
+    stack: z.array(z.string()).default([]),
+    lenses: z.object({ quantitative: z.string().optional(), qualitative: z.string().optional() }).optional(),
+    tags: z.array(z.string()).default([]),
+    // An interactive module shown under the title. Known: "puffball-v1".
+    interactive: z.enum(['puffball-v1']).optional(),
   }),
 });
 

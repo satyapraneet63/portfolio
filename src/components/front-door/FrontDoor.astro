@@ -25,21 +25,24 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
 ---
 <div class="fd">
-  <div class="fd-canvas" data-front-door
-       role="img" aria-label="A living cellular automaton. Stroke gently, hold still, or poke it."></div>
+  <!-- The script gives the canvas its own label, keyboard help and live
+       announcements; without JS this is just a dark panel. -->
+  <div class="fd-canvas" data-front-door></div>
   <div class="fd-ov">
-    <div>
+    <div data-poison>
       {kicker && <p class="fd-kicker">{kicker}</p>}
       {headline && <h1 set:html={headlineHtml} />}
       <p class="fd-hint">{hint}</p>
     </div>
     <div>
       <div class="fd-readout" aria-live="off" hidden>
-        <span class="fd-k" data-kind>resting <em>· nobody here</em></span>
-        <div class="fd-ramp" title="calm (Conway) to wild (Spirals)"><i data-mark></i></div>
+        <span class="fd-k"><span data-kind>resting <em>· nobody here</em></span>
+          <span class="fd-s" data-state>calm · Conway</span></span>
+        <div class="fd-ramp" title="settled (Stains), calm (Conway), curious (HighLife), alert (Star Wars), restless (Brian's Brain), wild (Spirals)"><i data-mark></i></div>
         <span class="fd-n" data-nums>0 px/s · 0 jabs</span>
+        <button type="button" class="fd-pause" data-pause aria-pressed="false">pause</button>
       </div>
-      <a class="fd-next" href={next.href}>{next.label}</a>
+      <a class="fd-next" data-poison href={next.href}>{next.label}</a>
     </div>
   </div>
 </div>
@@ -47,35 +50,50 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
 <script>
   import { mountFrontDoor } from './front-door.js';
 
-  // Plain-words gloss for each reading the automaton reports.
-  const NOTES: Record<string, string> = {
-    resting: 'nobody here', listening: 'waiting', stroking: 'gentle',
-    holding: 'soothing', swiping: 'restless', poked: 'startled', agitated: 'too much',
-  };
-
   for (const root of document.querySelectorAll<HTMLElement>('.fd')) {
     const el = root.querySelector<HTMLElement>('[data-front-door]')!;
     const readout = root.querySelector<HTMLElement>('.fd-readout')!;
     const kind = root.querySelector<HTMLElement>('[data-kind]')!;
+    const state = root.querySelector<HTMLElement>('[data-state]')!;
     const mark = root.querySelector<HTMLElement>('[data-mark]')!;
     const nums = root.querySelector<HTMLElement>('[data-nums]')!;
-    let shown = '';
+    const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    let shown = '', shownState = '';
     readout.hidden = false; // only shown once the script is running
 
-    mountFrontDoor(el, {
-      // Cell size in screen px: about 2 on phones, 3 on laptops and desktops.
-      cellMin: 2, cellMax: 3, columnsTarget: 480,
-      onRead(r: { kind: string; mood: number; speed: number; jabs: number }) {
-        if (r.kind !== shown) {
-          shown = r.kind;
-          kind.textContent = r.kind + ' ';
+    // The words over the grid are poison to it: no cell can live under a
+    // letter, so the text stays readable with life growing around it.
+    const poison = [...root.querySelectorAll<HTMLElement>('[data-poison]')];
+
+    const door = mountFrontDoor(el, {
+      poison,
+      // Cell size in screen px: about 1.7 on phones, 2.5 to 3 on laptops and desktops.
+      cellMin: 1.5, cellMax: 3, columnsTarget: 560,
+      onRead(r: { detail: string; note: string; state: string; rule: string; local: number; speed: number; jabs: number }) {
+        if (r.detail !== shown) {
+          shown = r.detail;
+          kind.textContent = r.detail + ' ';
           const em = document.createElement('em');
-          em.textContent = '· ' + (NOTES[r.kind] ?? '');
+          em.textContent = '· ' + r.note;
           kind.append(em);
         }
-        mark.style.left = `calc(${(Math.min(1, Math.max(0, r.mood)) * 100).toFixed(1)}% - 1px)`;
+        if (r.state + r.rule !== shownState) {
+          shownState = r.state + r.rule;
+          state.textContent = `${r.state} · ${r.rule}`;
+        }
+        mark.style.left = `calc(${(Math.min(1, Math.max(0, r.local)) * 100).toFixed(1)}% - 1px)`;
         nums.textContent = `${r.speed} px/s · ${r.jabs} jab${r.jabs === 1 ? '' : 's'}`;
       },
+    });
+
+    // Re-trace the letters once the web fonts have loaded (shapes change).
+    document.fonts?.ready.then(() => door.updatePoison());
+
+    // Stop all motion (WCAG 2.2.2). Reduced-motion users already get a slow version.
+    pause.addEventListener('click', () => {
+      door.paused ? door.resume() : door.pause();
+      pause.textContent = door.paused ? 'play' : 'pause';
+      pause.setAttribute('aria-pressed', String(door.paused));
     });
   }
 </script>
@@ -91,8 +109,7 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
   /* Mouse/trackpad screens: nearly full height (the wheel scrolls past it
      anyway), leaving a thin strip so the next section still shows. */
   @media (hover: hover) and (pointer: fine) {
-    .fd { height: calc(100svh - var(--header-h, 59px) - 28px); }
-    border-bottom: 1px solid var(--line);
+    .fd { height: calc(100svh - var(--header-h, 59px) - 28px); border-bottom: 1px solid var(--line); }
   }
   .fd-canvas { position: absolute; inset: 0; }
   .fd-ov {
@@ -115,7 +132,7 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
   .fd-hint { color: var(--ink); opacity: .85; margin: 12px 0 0; text-shadow: 0 1px 10px #000; }
   .fd-readout {
     pointer-events: auto;
-    display: grid; grid-template-columns: auto minmax(120px, 1fr) auto;
+    display: grid; grid-template-columns: auto minmax(120px, 1fr) auto auto;
     gap: 6px 18px; align-items: center;
     background: #1d1e1acc; border: 1px solid var(--line); border-radius: 6px;
     padding: 10px 14px; max-width: 760px;
@@ -124,9 +141,16 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
   .fd-readout[hidden] { display: none; }
   .fd-k { color: var(--ink); white-space: nowrap; }
   .fd-k :global(em) { font-style: normal; color: var(--dim); }
+  .fd-s { display: block; color: var(--dim); font-size: 12px; }
+  .fd-pause {
+    font: inherit; color: var(--ink); background: transparent; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; min-height: 32px;
+  }
+  .fd-pause:hover { color: var(--green); }
+  .fd-canvas :global(canvas:focus-visible) { outline: 2px solid var(--cyan, #66D9EF); outline-offset: -4px; }
   .fd-ramp {
     position: relative; height: 8px; border-radius: 4px;
-    background: linear-gradient(90deg, #A6E22E, #66D9EF, #AE81FF, #F92672, #FD971F);
+    background: linear-gradient(90deg, #E6DB74, #A6E22E, #66D9EF, #AE81FF, #F92672, #FD971F);
   }
   .fd-ramp i {
     position: absolute; top: -4px; left: 0; width: 3px; height: 16px;
@@ -136,7 +160,11 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
   .fd-next { color: var(--dim); text-decoration: none; pointer-events: auto; padding: 10px 0; display: inline-block; }
   .fd-next:hover { color: var(--green); }
   @media (max-width: 860px) {
+    /* Phones: words and pause on top, ramp across, numbers underneath. */
     .fd-readout { grid-template-columns: 1fr auto; }
+    .fd-k { grid-column: 1; grid-row: 1; }
+    .fd-pause { grid-column: 2; grid-row: 1; }
     .fd-ramp { grid-column: 1 / -1; grid-row: 2; }
+    .fd-n { grid-column: 1 / -1; grid-row: 3; font-size: 12px; }
   }
 </style>

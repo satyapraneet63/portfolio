@@ -1,0 +1,39 @@
+---
+// Astro island wrapper. Copy this folder into src/modules/stl-viewer/ and use:
+//   <StlViewer src="/models/3dbenchy.stl" attribution="3DBenchy by CreativeTools.se, CC BY-ND 4.0" />
+// Nothing runs until the viewer scrolls near the screen, and the page stays readable without JS.
+interface Props {
+  src: string;
+  preview?: string;
+  label?: string;
+  attribution?: string;
+  load?: 'visible' | 'click';
+  autoRotate?: boolean;
+  color?: string;
+}
+const { src, preview = '', label = '3D model', attribution = '', load = 'visible', autoRotate = true, color } = Astro.props;
+---
+<div
+  class="stl-viewer-mount"
+  data-stl-viewer
+  data-src={src}
+  data-preview={preview}
+  data-label={label}
+  data-attribution={attribution}
+  data-load={load}
+  data-auto-rotate={String(autoRotate)}
+  data-color={color}
+>
+  <noscript>{preview && <img src={preview} alt={`Static render of ${label}`} style="width:100%" />}</noscript>
+</div>
+
+<script>
+  import './src/stl-viewer.css';
+  import { autoMount } from './src/stl-viewer.js';
+  // Mount on first load and after Astro view transitions; tear down before swapping pages.
+  let viewers: { dispose(): void }[] = [];
+  const mount = () => { viewers.push(...autoMount()); };
+  document.addEventListener('astro:page-load', mount);
+  document.addEventListener('astro:before-swap', () => { viewers.forEach((v) => v.dispose()); viewers = []; });
+  mount(); // works without view transitions too; autoMount skips viewers already mounted
+</script>
