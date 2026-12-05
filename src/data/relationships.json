@@ -1,0 +1,11 @@
+{
+  "about": [
+    { "heading": "The work", "links": ["chapters", "notebook", "before-msc"] },
+    { "heading": "Outside the lab", "links": ["art", "no-fixed-point", "interests"] }
+  ],
+  "art": [{ "heading": "Outside the lab", "links": ["about", "no-fixed-point", "interests"] }],
+  "no-fixed-point": [{ "heading": "Outside the lab", "links": ["about", "art", "interests"] }],
+  "interests": [{ "heading": "Outside the lab", "links": ["about", "art", "no-fixed-point"] }],
+  "resume": [],
+  "contact": []
+}

@@ -1,0 +1,10 @@
+---
+// Captioned image. In an .mdx file:
+//   <Figure src="/assets/img/radio.png" caption="The finished radio" />
+interface Props { src: string; alt?: string; caption?: string }
+const { src, caption, alt = caption ?? '' } = Astro.props;
+---
+<figure class="post-figure">
+  <img src={src} alt={alt} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

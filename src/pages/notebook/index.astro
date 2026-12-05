@@ -1,0 +1,29 @@
+---
+// /notebook/ — every dated entry, newest first.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+import { getNotebook } from '../../lib/notebook';
+import { formatMonth } from '../../lib/dates';
+
+const entries = await getNotebook();
+---
+<BaseLayout title="Notebook" description="Short dated entries: process notes, readings, things that broke.">
+  <div class="content-layout">
+    <div class="page-content">
+      <h1>Notebook</h1>
+      <article>
+        <p>Short dated entries: process notes, readings, and the things that broke along the way.</p>
+      </article>
+      <EntryList entries={entries} />
+    </div>
+    <aside class="sidebar">
+      <section class="sidebar-section project-stats">
+        <p>{entries.length} {entries.length === 1 ? 'entry' : 'entries'}</p>
+        {entries.length > 0 && (
+          <p class="date-range">{formatMonth(entries.at(-1)!.data.date)}&ndash;{formatMonth(entries[0].data.date)}</p>
+        )}
+      </section>
+      <section class="sidebar-section"><a href="/feed.xml">RSS feed</a></section>
+    </aside>
+  </div>
+</BaseLayout>

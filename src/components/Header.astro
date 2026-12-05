@@ -1,0 +1,32 @@
+---
+import { NAV, SITE, SOCIAL } from '../data/site';
+
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const isActive = (href: string) => path.startsWith(href);
+---
+<header class="site-header">
+  <h3 class="site-title"><a href="/">{SITE.title}</a></h3>
+  <nav class="menu-list">
+    {NAV.map((item) => (
+      <a href={item.href} class:list={['menu-link', { active: isActive(item.href) }]}>{item.name}</a>
+    ))}
+    {SOCIAL.map((s) => (
+      <a href={s.href} class="social-link" target="_blank" rel="noopener" aria-label={s.label}>
+        <i class={`fa fa-${s.icon}`} aria-hidden="true"></i>
+      </a>
+    ))}
+  </nav>
+  <div class="dropdown">
+    <button class="dropbtn" aria-label="Menu"><i class="fa fa-bars" aria-hidden="true"></i></button>
+    <div class="dropdown-content">
+      {NAV.map((item) => (
+        <a href={item.href} class:list={['menu-link', { active: isActive(item.href) }]}>{item.name}</a>
+      ))}
+      {SOCIAL.map((s) => (
+        <a href={s.href} class="social-link" target="_blank" rel="noopener" aria-label={s.label}>
+          <i class={`fa fa-${s.icon}`} aria-hidden="true"></i>
+        </a>
+      ))}
+    </div>
+  </div>
+</header>

@@ -1,0 +1,22 @@
+---
+// Side-by-side explanation + code, for entries walking through a decision.
+// In an .mdx file (leave blank lines around the Markdown inside):
+//   <CodeCompare>
+//     <div slot="explanation">
+//
+//     Why this changed...
+//
+//     </div>
+//     <div slot="code">
+//
+//     ```scss
+//     .thing { ... }
+//     ```
+//
+//     </div>
+//   </CodeCompare>
+---
+<div class="code-compare">
+  <div class="code-compare-explanation"><slot name="explanation" /></div>
+  <div class="code-compare-code"><slot name="code" /></div>
+</div>

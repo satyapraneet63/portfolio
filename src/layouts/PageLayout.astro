@@ -1,0 +1,32 @@
+---
+// Standalone pages written in Markdown under src/pages/ (About, Art, ...).
+// Use with `layout: ../layouts/PageLayout.astro` in the page's front matter.
+// (Replaces Jekyll's _layouts/page.html.)
+import BaseLayout from './BaseLayout.astro';
+import { relatedGroups } from '../lib/links';
+
+const { frontmatter } = Astro.props;
+const groups = await relatedGroups(frontmatter.key);
+---
+<BaseLayout title={frontmatter.title} description={frontmatter.description} image={frontmatter.image}>
+  <div class="content-layout">
+    <div class="page-content">
+      <h1>{frontmatter.title}</h1>
+      <article>
+        <slot />
+      </article>
+    </div>
+    <aside class="sidebar">
+      {groups.map((g) => (
+        <section class="sidebar-section cross-links">
+          <h2>{g.heading}</h2>
+          <ul>
+            {g.links.map((l) => <li><a href={l.href}>{l.title}</a></li>)}
+          </ul>
+        </section>
+      ))}
+      {/* Reserved for pulled quotes once About/Art/No Fixed Point content is stable. */}
+      <section class="sidebar-section pulled-quotes"></section>
+    </aside>
+  </div>
+</BaseLayout>

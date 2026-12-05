@@ -1,0 +1,39 @@
+@use "variables" as *;
+
+// Code panels and inline code. Token colours for fenced code blocks come
+// from src/styles/code-theme.json (a Shiki theme built from the site's
+// Monokai palette, with the pink operator and purple number colours
+// lightened for contrast on $code-background, same values as before).
+// $code-background/$code-comment-color live in _variables.scss —
+// _model-viewer.scss and _sidenote.scss also depend on them.
+
+code,
+pre {
+  font-family: $code-font-family
+}
+code {
+  padding: .2em .4em;
+  font-size: .85em;
+  color: $code-font-color;
+  background-color: $code-background;
+  border-radius: 3px;
+}
+pre {
+  display: block;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  font-size: .85rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+  background-color: $code-background;
+  border-radius: 4px;
+}
+pre code {
+  padding: 0;
+  font-size: 100%;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}

@@ -1,7 +1,8 @@
-_site
-.sass-cache
-.jekyll-cache
-.jekyll-metadata
-vendor
-.bundle
+# Astro build output and caches
+dist/
+.astro/
+node_modules/
+
+# Editor / OS
 .directory
+.DS_Store

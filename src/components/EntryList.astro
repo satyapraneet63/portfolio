@@ -1,0 +1,26 @@
+---
+// A dated list of notebook entries (used on Home, Notebook and project pages).
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/dates';
+
+interface Props {
+  entries: CollectionEntry<'notebook'>[];
+  heading?: string;
+  class?: string;
+}
+const { entries, heading, class: className = 'log-entries' } = Astro.props;
+---
+{entries.length > 0 && (
+  <section class={className}>
+    {heading && <h2>{heading}</h2>}
+    <ul>
+      {entries.map((e) => (
+        <li>
+          <a href={`/notebook/${e.id}/`}>{e.data.title}</a>
+          <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
+        </li>
+      ))}
+    </ul>
+    <slot />
+  </section>
+)}

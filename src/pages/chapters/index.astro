@@ -1,0 +1,26 @@
+---
+// /chapters/ — the MSc chapters, in order.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const chapters = (await getCollection('chapters')).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title="Chapters" description="MSc Creative Robotics work, one chapter per project.">
+  <div class="content-layout">
+    <div class="page-content">
+      <h1>Chapters</h1>
+      <article>
+        <ol>
+          {chapters.map((c) => (
+            <li>
+              <a href={`/chapters/${c.id}/`}>{c.data.title}</a>
+              {c.data.subtitle && <span>: {c.data.subtitle}</span>}
+              {c.data.status === 'live' && <em> (live)</em>}
+            </li>
+          ))}
+        </ol>
+      </article>
+    </div>
+    <aside class="sidebar"></aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+// /before-msc/<project>/ — one project page plus any notebook entries
+// tagged with it. (Replaces _layouts/log-project.html.)
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+import { getNotebook, getProjects } from '../../lib/notebook';
+import { formatMonth } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const entries = (await getNotebook()).filter((e) => e.data.categories.includes(project.id));
+---
+<BaseLayout title={project.data.title} image={project.data.image}>
+  <div class="content-layout">
+    <div class="page-content">
+      <h1>{project.data.title}</h1>
+      <article>
+        <Content />
+      </article>
+      <EntryList entries={entries} heading="Notebook entries" />
+    </div>
+    <aside class="sidebar">
+      <section class="sidebar-section project-stats">
+        <p>{entries.length} notebook {entries.length === 1 ? 'entry' : 'entries'}</p>
+        {entries.length > 0 && (
+          <p class="date-range">{formatMonth(entries.at(-1)!.data.date)}&ndash;{formatMonth(entries[0].data.date)}</p>
+        )}
+      </section>
+      <section class="sidebar-section back-link">
+        <a href="/before-msc/">&larr; All projects</a>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>

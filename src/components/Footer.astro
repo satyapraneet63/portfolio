@@ -1,0 +1,10 @@
+---
+import { SOCIAL } from '../data/site';
+---
+<footer class="footer">
+  {SOCIAL.map((s) => (
+    <a href={s.href} class="menu-link" target="_blank" rel="noopener" aria-label={s.label}>
+      <i class={`fa fa-${s.icon}`} aria-hidden="true"></i>
+    </a>
+  ))}
+</footer>

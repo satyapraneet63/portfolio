@@ -21,6 +21,28 @@ design decisions for this site.
 - Decisions worth persisting get summarized here in CLAUDE.md, not left
   in session memory alone.
 
+## [From Workshop] Astro migration (2026-12-05, branch `astro-rebuild`)
+
+The site is being rebuilt in Astro 7 (decided in the Studio plan, 2026-12-05).
+On the `astro-rebuild` branch Jekyll is gone; everything below this section that
+names Jekyll files (`_layouts/`, `_includes/`, `_sass/`, `_log/`, `pages/`) is
+history and describes `main` only. New layout: see README.md "Where things live".
+
+- Structure: Chapters (`src/content/chapters`, placeholders) + Notebook
+  (`src/content/notebook`, the old `_log`) + Before the MSc
+  (`src/content/before-msc`, the old `pages/log/*`) + About (old Who I Am) with
+  an "Outside the lab" sidebar group linking Art / No Fixed Point / Interests.
+- Old URLs redirect (`redirects` in `astro.config.mjs`). `/feed.xml` kept.
+- Toolkit ported as MDX components: `Sidenote`, `CodeCompare`, `Figure`; the
+  sidenote script is bundled only onto pages that use one. STL viewer unchanged
+  (front matter `model:` on a notebook entry).
+- Code colours: custom Shiki theme `src/styles/code-theme.json` reproducing the
+  earlier Rouge→Monokai mapping, including the contrast-lightened pink/purple.
+- Fonts and Font Awesome are self-hosted from npm; no Google Fonts/CDN request.
+  three.js still comes from unpkg on STL pages only.
+- Open (with Satya): drop the hidden Creative Robotics log? Website page under
+  Before the MSc or Notebook? Next: step 3, the CA front door as its own island.
+
 ## [From Studio] Sitemap (2026-07-23)
 
 New spine, replacing the Millennial demo structure:

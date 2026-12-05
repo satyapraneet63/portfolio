@@ -1,0 +1,30 @@
+---
+// /before-msc/ — the pre-MSc maker projects. (Replaces /log/.)
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../lib/notebook';
+
+const projects = await getProjects();
+---
+<BaseLayout title="Before the MSc" description="What I built before the MSc: 3D printing, a home server, electronics.">
+  <div class="content-layout">
+    <div class="page-content">
+      <h1>Before the MSc</h1>
+      <article>
+        <p>What I built before starting the MSc in Creative Robotics, one page per project.</p>
+        <ul>
+          {projects.map((p) => <li><a href={`/before-msc/${p.id}/`}>{p.data.title}</a></li>)}
+        </ul>
+      </article>
+    </div>
+    <aside class="sidebar">
+      <section class="sidebar-section project-jumplist">
+        <h2>Projects</h2>
+        <ul>
+          {[...projects].sort((a, b) => a.data.title.localeCompare(b.data.title)).map((p) => (
+            <li><a href={`/before-msc/${p.id}/`}>{p.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+// Home page. Step 3 replaces the top of this with the live CA front door.
+import BaseLayout from './BaseLayout.astro';
+import EntryList from '../components/EntryList.astro';
+import { getNotebook } from '../lib/notebook';
+
+const { frontmatter } = Astro.props;
+const recent = (await getNotebook()).slice(0, 5);
+---
+<BaseLayout title={frontmatter.title}>
+  <div class="page-content">
+    <article>
+      <slot />
+    </article>
+    <EntryList entries={recent} heading="From the Notebook" class="log-teaser">
+      <a href="/notebook/" class="log-teaser-link">See the full notebook &rarr;</a>
+    </EntryList>
+  </div>
+</BaseLayout>

@@ -1,0 +1,78 @@
+---
+// /notebook/<entry>/ — one dated entry. (Replaces _layouts/log-entry.html.)
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getNotebook } from '../../lib/notebook';
+import { formatDate } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  const entries = await getNotebook(); // newest first
+  return entries.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, newer: entries[i - 1], older: entries[i + 1] },
+  }));
+}
+
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+// Back-link to a Before-the-MSc project page whose name matches a category.
+const projects = await Promise.all(d.categories.map((c) => getEntry('before-msc', c)));
+const project = projects.find((p) => p && !p.data.hidden);
+---
+<BaseLayout title={d.title} image={d.image ?? d.model_preview}>
+  {d.model && (
+    <script is:inline slot="head" type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.185.1/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.185.1/examples/jsm/"
+        }
+      }
+    </script>
+  )}
+  <div class="content-layout">
+    <div class="post-content">
+      <h1>{d.title}</h1>
+      {d.image && (
+        <div class="featured-image"><img src={`/assets/img/${d.image}`} alt="" /></div>
+      )}
+      {d.model && (
+        <>
+          <div class="model-viewer"
+               data-model={`/assets/models/${d.model}`}
+               data-preview={d.model_preview ? `/assets/img/${d.model_preview}` : undefined}>
+            <canvas class="model-viewer-canvas"></canvas>
+            <noscript>
+              {d.model_preview && (
+                <img src={`/assets/img/${d.model_preview}`} alt="Static render of the 3D model" class="model-viewer-fallback-image" />
+              )}
+            </noscript>
+          </div>
+          {d.model_attribution && <p class="model-viewer-attribution">{d.model_attribution}</p>}
+          <script is:inline type="module" src="/assets/js/model-viewer.js"></script>
+        </>
+      )}
+      <article>
+        <Content />
+      </article>
+    </div>
+
+    <aside class="sidebar">
+      <section class="sidebar-section entry-meta">
+        <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+        {d.categories.length > 0 && <p class="categories">{d.categories.join(', ')}</p>}
+        {project
+          ? <a href={`/before-msc/${project.id}/`}>&larr; Back to {project.data.title}</a>
+          : <a href="/notebook/">&larr; Back to the Notebook</a>}
+      </section>
+      {(older || newer) && (
+        <section class="sidebar-section entry-nav">
+          {older && <a href={`/notebook/${older.id}/`} class="prev-entry">&larr; {older.data.title}</a>}
+          {newer && <a href={`/notebook/${newer.id}/`} class="next-entry">{newer.data.title} &rarr;</a>}
+        </section>
+      )}
+    </aside>
+  </div>
+</BaseLayout>

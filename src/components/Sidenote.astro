@@ -1,0 +1,11 @@
+---
+// Tufte-style margin note. Write it inline, mid-paragraph, in an .mdx file:
+//   ...end of a sentence.<Sidenote n="1">The aside text.</Sidenote> More text...
+// On wide screens a small script moves it into the sidebar next to its
+// paragraph; otherwise (or without JavaScript) it shows in place.
+// The script below is bundled by Astro and only added to pages that use this.
+interface Props { n: string | number }
+const { n } = Astro.props;
+---
+<span class="sidenote-marker">{n}</span><span class="sidenote"><span class="sidenote-marker">{n}</span><slot /></span>
+<script src="../scripts/sidenotes.js"></script>
