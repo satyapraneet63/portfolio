@@ -1,0 +1,29 @@
+// Cloudflare config for satya.praneet.uk (Astro, fully static).
+// Goes in the ROOT of the portfolio repo, next to package.json.
+// Prepared 5 Dec 2026. Nothing here does anything until the repo is
+// connected to Cloudflare (see the guide).
+{
+  // Must match the Worker's name in the Cloudflare dashboard exactly,
+  // or Cloudflare's build stops with a "name must match" error.
+  "name": "portfolio",
+
+  // The date Cloudflare's runtime behaviour is pinned to. Leave it alone.
+  "compatibility_date": "2026-12-05",
+
+  "assets": {
+    // Astro writes the finished site here when it builds.
+    "directory": "./dist",
+
+    // Show the site's own 404 page (dist/404.html) for missing pages.
+    // If the site has no 404 page, Cloudflare shows a plain one instead.
+    "not_found_handling": "404-page"
+  },
+
+  // Keeps the free test address (portfolio.<your-subdomain>.workers.dev)
+  // switched on so you can check the site before the real address moves.
+  // You can set this to false after the switch.
+  "workers_dev": true
+
+  // The real address (satya.praneet.uk) is added in the dashboard during
+  // the switch, not here, so pushing this file can't move the live site.
+}
