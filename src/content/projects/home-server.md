@@ -1,4 +1,5 @@
 ---
+interactive: homelab
 stage: tested
 title: "Home Server"
 image: raspi.JPEG

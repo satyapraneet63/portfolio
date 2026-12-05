@@ -1,4 +1,5 @@
 ---
+interactive: print-build
 stage: tested
 title: "3D Printing"
 image: 3dprinter.JPEG

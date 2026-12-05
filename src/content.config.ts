@@ -54,8 +54,9 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     lenses: z.object({ quantitative: z.string().optional(), qualitative: z.string().optional() }).optional(),
     tags: z.array(z.string()).default([]),
-    // An interactive module shown under the title. Known: "puffball-v1".
-    interactive: z.enum(['puffball-v1']).optional(),
+    // An interactive module shown under the title. Known: "puffball-v1",
+    // "homelab", "print-build", "crossover" (each is one folder in src/components/).
+    interactive: z.enum(['puffball-v1', 'homelab', 'print-build', 'crossover']).optional(),
     // Maturity label: how finished it is. Shown on its card and page.
     stage: z.enum(['sketch', 'prototype', 'tested', 'live']).optional(),
     // Optional short word under a section's § number, keyed by heading id

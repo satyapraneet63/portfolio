@@ -1,0 +1,17 @@
+---
+// "Don't fry the tweeter": a two-way speaker you tune (crossover) and push (woofer).
+// Self-contained: this folder holds everything. What is real vs illustrative is
+// listed at the top of crossover.js. Sound and vibration start off; nothing is sent.
+---
+<div class="xo-wrap">
+  <div data-crossover></div>
+  <noscript><p class="dim">The speaker interactive needs JavaScript.</p></noscript>
+</div>
+<script>
+  import { mountCrossover } from './crossover.js';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-crossover]')) mountCrossover(el);
+</script>
+<style>
+  .xo-wrap { margin: 8px 0 28px; }
+  .xo-wrap :global(.xo) { --xo-sans: var(--font-body); --xo-mono: var(--font-mono); }
+</style>

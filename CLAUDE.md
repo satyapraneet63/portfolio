@@ -94,6 +94,13 @@ history and describes `main` only. New layout: see README.md "Where things live"
     index (Timeline.astro), "Your visit" chart (VisitChart.astro), Now and
     Colophon pages (`src/pages/now.md`, `colophon.md`).
   - The "squeeze figure" is the existing Puffball v1 explainer.
+- Project interactives (Satya approved, 5 Dec), one removable folder each in
+  `src/components/`: `homelab/` (Home Server), `print-build/` (3D Printing; layers at
+  `public/assets/data/benchy-layers.json`, Benchy CC BY-ND Creative Tools credit in its
+  caption), `crossover/` (Electronics, the speaker), all switched on by `interactive:`
+  front matter; `painting/` on the Art page (`art.mdx`, `<Painting />`) over the real
+  mural photo `public/assets/img/whirling-in-rags.jpg`. The artwork is never generated
+  or altered. To remove one: delete its folder and its `interactive:` line / import.
 - Project dates for 3D printing / home server / website come from git history
   (first post / first commit); electronics and ventures are undated.
 

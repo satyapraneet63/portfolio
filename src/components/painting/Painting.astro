@@ -1,0 +1,25 @@
+---
+// "Pull a colour out": dropper + measured palette over the real photo of the
+// mural "Whirling in Rags". The photo is shown as it is; nothing is generated,
+// repainted or simulated. Only the dropper's temporary dimming is drawn over it.
+// Self-contained: remove this folder and the <Painting /> line on the Art page.
+const {
+  src = '/assets/img/whirling-in-rags.jpg',
+  alt = 'Mural: a rearing horse with a rider, a figure standing on its back with an arm raised, in front of an exploding sky of orange, pink and blue clouds. Bottom left a neon-style sign reads Whirling in Rags.',
+} = Astro.props;
+---
+<div class="pnt-wrap">
+  <div data-painting data-src={src} data-alt={alt}></div>
+  <p class="pnt-caveat mono">// a photo of the finished wall, shown as it is. the palette is measured from that photo, so light and glare shift the numbers a little.</p>
+</div>
+<script>
+  import { mountPainting } from './painting.js';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-painting]:not([data-mounted])')) {
+    el.dataset.mounted = '1';
+    mountPainting(el, { src: el.dataset.src, alt: el.dataset.alt });
+  }
+</script>
+<style>
+  .pnt-wrap { margin: 8px 0 28px; }
+  .pnt-caveat { color: var(--dim); margin: 10px 0 0; font-size: 13px; }
+</style>

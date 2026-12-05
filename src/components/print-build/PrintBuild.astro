@@ -1,0 +1,13 @@
+---
+// Astro island for the 3D printing page. Put print-build.js next to this file
+// and benchy-layers.json in public/ (served at /benchy-layers.json).
+const { src = '/benchy-layers.json', caption = true } = Astro.props;
+---
+<div class="print-build" data-src={src} data-caption={caption ? '1' : '0'}></div>
+<script>
+  import { mountPrintBuild } from './print-build.js';
+  for (const el of document.querySelectorAll<HTMLElement>('.print-build:not([data-mounted])')) {
+    el.dataset.mounted = '1';
+    mountPrintBuild(el, { src: el.dataset.src, caption: el.dataset.caption === '1' });
+  }
+</script>

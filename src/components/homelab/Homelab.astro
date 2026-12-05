@@ -1,0 +1,19 @@
+---
+// "Poke my homelab": interactive diagram of the Raspberry Pi 5 home server.
+// Self-contained module: this folder holds everything. Services and wiring are
+// from the Home Server page; timings, temperatures and CPU numbers are
+// illustrative. No real addresses. Nothing is recorded or sent.
+---
+<div class="hl-wrap">
+  <div data-homelab></div>
+  <p class="hl-caveat mono">// services and how they connect are from my setup. timings, temperatures and
+  CPU numbers are illustrative. films are open movies or public domain.</p>
+</div>
+<script>
+  import { mountHomelab } from './homelab.js';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-homelab]')) mountHomelab(el);
+</script>
+<style>
+  .hl-wrap { margin: 8px 0 28px; }
+  .hl-caveat { color: var(--dim); margin: 10px 0 0; font-size: 13px; }
+</style>
