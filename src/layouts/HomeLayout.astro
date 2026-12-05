@@ -1,36 +1,75 @@
 ---
-// Home page: the live front door, then Projects (newest six), Notebook,
-// and the About card. Headline text lives in src/pages/index.md.
+// Home page: the live front door (fixed behind the page, blurring as you
+// scroll), then Projects, Notebook, About + Now, and your visit.
+// Headline text lives in src/pages/index.md; the Now note in src/pages/now.md.
 import BaseLayout from './BaseLayout.astro';
 import FrontDoor from '../components/front-door/FrontDoor.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 import Timeline from '../components/Timeline.astro';
+import VisitChart from '../components/VisitChart.astro';
+import Glyph from '../components/Glyph.astro';
+import { compiledContent as nowHtml } from '../pages/now.md';
 import { getNotebook } from '../lib/notebook';
-import { getProjects } from '../lib/projects';
+import { getProjects, badges } from '../lib/projects';
 
 const { frontmatter } = Astro.props;
 const recent = (await getNotebook()).slice(0, 5);
 const projects = await getProjects();
-const latest = projects.slice(0, 6);
+// Cards: the series (Touch), in reading order; everything else as a list.
+const series = projects.filter((p) => p.data.series).sort((a, b) => (a.data.part ?? 0) - (b.data.part ?? 0));
+const cards = series.length ? series.slice(0, 3) : projects.slice(0, 3);
+const rest = projects.filter((p) => !cards.includes(p));
 ---
 <BaseLayout title={frontmatter.title}>
   <FrontDoor kicker={frontmatter.kicker} headline={frontmatter.headline} hint={frontmatter.hint} />
 
   <section class="home-section" id="projects"><div class="wrap">
     <div class="sh"><h2>Projects</h2><a class="mono" href="/projects/">// newest first, all {projects.length} →</a></div>
-    <ProjectCards projects={latest} />
+    <p class="sub">What I'm building. The ones marked <span style="color:var(--touch)">Touch</span> are one series, read in order.</p>
+    <ProjectCards projects={cards} />
+    {rest.length > 0 && (
+      <div class="also">
+        {rest.map((p) => (
+          <a href={`/projects/${p.id}/`}>
+            <span>{p.data.title}{p.data.subtitle && <span class="t"> · {p.data.subtitle}</span>}</span>
+            <span class="also-b">{badges(p.data).map((s) => <span class={`stage ${s}`}>{s}</span>)}</span>
+          </a>
+        ))}
+      </div>
+    )}
   </div></section>
 
+  <Glyph />
+
   <section class="home-section" id="notebook"><div class="wrap">
-    <div class="sh"><h2>Notebook</h2><a class="mono" href="/notebook/">// small dated entries, all of them →</a></div>
+    <div class="sh"><h2>Notebook</h2><a class="mono" href="/notebook/">// all entries →</a></div>
+    <p class="sub">What I'm thinking about. Small, dated, rough. Not finished claims.</p>
     <Timeline entries={recent} />
   </div></section>
 
+  <Glyph />
+
   <section class="home-section" id="about"><div class="wrap">
-    <div class="card">
-      <h3 style="color:var(--purple)"><a href="/about/">About · outside the lab</a></h3>
-      <slot />
-      <p><a href="/about/">About</a> · <a href="/art/">Art</a> · <a href="/no-fixed-point/">No Fixed Point</a> · <a href="/interests/">Interests</a></p>
+    <div class="two">
+      <div class="card">
+        <h3 style="color:var(--orange)"><a href="/about/">About</a></h3>
+        <slot />
+        <p>Also: <a href="/art/">Art</a> · <a href="/no-fixed-point/">No Fixed Point</a> · <a href="/interests/">Interests</a></p>
+      </div>
+      <div class="card now-card">
+        <h3 style="color:var(--purple)"><a href="/now/">Now</a></h3>
+        <Fragment set:html={await nowHtml()} />
+      </div>
     </div>
   </div></section>
+
+  <section class="home-section home-visit"><div class="wrap">
+    <VisitChart />
+  </div></section>
 </BaseLayout>
+
+<style>
+  .home-section { position: relative; z-index: 2; border-top: 0; }
+  .home-visit { padding-top: 0; }
+  .now-card :global(ul) { margin: 0; padding-left: 18px; color: var(--dim); }
+</style>

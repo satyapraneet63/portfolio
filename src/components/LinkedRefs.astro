@@ -1,0 +1,13 @@
+---
+// Adds src/scripts/references.js to a page: author-year citations in the
+// text link to the reference list, and back. Used on project pages whose
+// text has a References list.
+---
+<script src="../scripts/references.js"></script>
+<style is:global>
+  .prose a.cite { color: inherit; text-decoration: underline dotted var(--aside); text-underline-offset: 3px; }
+  .prose a.cite:hover { color: var(--aside); }
+  .prose li:target { background: color-mix(in srgb, var(--aside) 14%, transparent); border-radius: 3px; }
+  .prose a.cite-back { text-decoration: none; }
+  .prose a.cite:target { background: color-mix(in srgb, var(--aside) 22%, transparent); }
+</style>

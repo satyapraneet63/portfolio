@@ -1,8 +1,16 @@
 ---
-// The live front door: a touchable cellular automaton filling the first
-// screen of the home page. Self-contained module: this folder holds
+// The live front door: a touchable cellular automaton behind the home page.
+// It fills the first screen, and as you scroll it stays behind the page,
+// blurring, dimming and slowing down. Self-contained module: this folder holds
 // everything it needs (markup, styles, script). To remove it, delete this
-// folder and the one <FrontDoor /> line in src/layouts/HomeLayout.astro.
+// folder and the <FrontDoor /> line in src/layouts/HomeLayout.astro.
+//
+// The words over the grid are "poison": no cell can live under a letter, so
+// they stay readable with life growing around their shapes.
+//
+// Other modules can listen for what it feels:
+//   window.addEventListener('frontdoor:read', (e) => e.detail /* reading */)
+// (src/components/VisitChart.astro does.)
 //
 // Privacy: touch is read in the visitor's browser only. Nothing is recorded,
 // stored or sent anywhere.
@@ -24,10 +32,12 @@ const {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
 ---
+<!-- Layer 0: the automaton, fixed behind the whole page. -->
+<div class="fd-bg"><div class="fd-canvas" data-front-door></div></div>
+<div class="fd-veil" aria-hidden="true"></div>
+
+<!-- The first screen is a window onto it. -->
 <div class="fd">
-  <!-- The script gives the canvas its own label, keyboard help and live
-       announcements; without JS this is just a dark panel. -->
-  <div class="fd-canvas" data-front-door></div>
   <div class="fd-ov">
     <div data-poison>
       {kicker && <p class="fd-kicker">{kicker}</p>}
@@ -50,25 +60,21 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
 <script>
   import { mountFrontDoor } from './front-door.js';
 
-  for (const root of document.querySelectorAll<HTMLElement>('.fd')) {
-    const el = root.querySelector<HTMLElement>('[data-front-door]')!;
-    const readout = root.querySelector<HTMLElement>('.fd-readout')!;
-    const kind = root.querySelector<HTMLElement>('[data-kind]')!;
-    const state = root.querySelector<HTMLElement>('[data-state]')!;
-    const mark = root.querySelector<HTMLElement>('[data-mark]')!;
-    const nums = root.querySelector<HTMLElement>('[data-nums]')!;
-    const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const root = document.documentElement;
+  const el = document.querySelector<HTMLElement>('[data-front-door]');
+  const hero = document.querySelector<HTMLElement>('.fd');
+  if (el && hero) {
+    const $ = <T extends HTMLElement>(s: string) => hero.querySelector<T>(s)!;
+    const readout = $('.fd-readout'), kind = $('[data-kind]'), state = $('[data-state]');
+    const mark = $('[data-mark]'), nums = $('[data-nums]'), pause = $<HTMLButtonElement>('[data-pause]');
     let shown = '', shownState = '';
     readout.hidden = false; // only shown once the script is running
 
-    // The words over the grid are poison to it: no cell can live under a
-    // letter, so the text stays readable with life growing around it.
-    const poison = [...root.querySelectorAll<HTMLElement>('[data-poison]')];
-
     const door = mountFrontDoor(el, {
-      poison,
       // Cell size in screen px: about 1.7 on phones, 2.5 to 3 on laptops and desktops.
       cellMin: 1.5, cellMax: 3, columnsTarget: 560,
+      poison: [...hero.querySelectorAll<HTMLElement>('[data-poison]')],
+      poisonMode: 'glyphs', poisonPad: 7,
       onRead(r: { detail: string; note: string; state: string; rule: string; local: number; speed: number; jabs: number }) {
         if (r.detail !== shown) {
           shown = r.detail;
@@ -83,53 +89,101 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
         }
         mark.style.left = `calc(${(Math.min(1, Math.max(0, r.local)) * 100).toFixed(1)}% - 1px)`;
         nums.textContent = `${r.speed} px/s · ${r.jabs} jab${r.jabs === 1 ? '' : 's'}`;
+        window.dispatchEvent(new CustomEvent('frontdoor:read', { detail: r }));
       },
     });
-
-    // Re-trace the letters once the web fonts have loaded (shapes change).
-    document.fonts?.ready.then(() => door.updatePoison());
+    const canvas = el.querySelector('canvas')!;
+    // Re-trace the letters once the web fonts have loaded (their shapes change).
+    document.fonts?.ready.then(() => door.refreshPoison());
 
     // Stop all motion (WCAG 2.2.2). Reduced-motion users already get a slow version.
+    let paused = false;
     pause.addEventListener('click', () => {
-      door.paused ? door.resume() : door.pause();
-      pause.textContent = door.paused ? 'play' : 'pause';
-      pause.setAttribute('aria-pressed', String(door.paused));
+      paused = !paused;
+      paused ? door.pause() : door.resume();
+      pause.textContent = paused ? 'play' : 'pause';
+      pause.setAttribute('aria-pressed', String(paused));
+    });
+
+    // Scrolling: the grid blurs, dims and slows behind the text; the graph
+    // paper fades in. --p goes 0 (first screen) to 1 (reading).
+    let ticking = false, p = 0;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const h = hero.offsetHeight || innerHeight;
+        p = Math.min(1, Math.max(0, scrollY / (h * 0.7)));
+        root.style.setProperty('--p', p.toFixed(3));
+        door.setPace(1 - p * 0.65);
+        if (scrollY < h + 40) door.refreshPoison(); // the poison follows the words up the screen
+      });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+
+    // While you read, the blurred grid still notices you. A mouse leaves a soft
+    // trail behind the page (slow = calm colours, fast = wild); on a touch
+    // screen, a tap on an empty part of the page pokes it.
+    const ambient = () => !paused && p > 0.4;
+    const fire = (type: string, x: number, y: number, pt: string) =>
+      canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerType: pt, pointerId: 77, isPrimary: true, pressure: 0.5 }));
+    let trail = false, trailT = 0;
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.target === canvas || !ambient()) return;
+      if (!trail) { trail = true; fire('pointerdown', e.clientX, e.clientY, 'mouse'); }
+      fire('pointermove', e.clientX, e.clientY, 'mouse');
+      clearTimeout(trailT);
+      trailT = window.setTimeout(() => { trail = false; fire('pointerup', e.clientX, e.clientY, 'mouse'); }, 160);
+    }, { passive: true });
+    document.addEventListener('click', (e) => {
+      if ((e as PointerEvent).pointerType === 'mouse' || !ambient()) return;
+      if ((e.target as Element).closest('a, button, input, label, summary, [data-k], .ch, .visit')) return;
+      fire('pointerdown', e.clientX, e.clientY, 'touch');
+      setTimeout(() => fire('pointerup', e.clientX, e.clientY, 'touch'), 60);
     });
   }
 </script>
 
 <style>
-  .fd {
-    position: relative;
-    /* 84% of the screen minus the sticky header, so the next section peeks in. */
-    height: calc(84svh - var(--header-h, 59px));
-    min-height: 420px;
-    background: #1d1e1a;
-  }
-  /* Mouse/trackpad screens: nearly full height (the wheel scrolls past it
-     anyway), leaving a thin strip so the next section still shows. */
-  @media (hover: hover) and (pointer: fine) {
-    .fd { height: calc(100svh - var(--header-h, 59px) - 28px); border-bottom: 1px solid var(--line); }
+  /* Layer 0: fixed behind everything. Blurs and dims toward Monokai, not black. */
+  .fd-bg {
+    position: fixed; inset: 0; z-index: 0; background: #1d1e1a;
+    transform: scale(calc(1 + var(--p, 0) * .06));
+    filter: blur(calc(var(--p, 0) * 7px)) saturate(calc(1 - var(--p, 0) * .2));
+    will-change: filter;
   }
   .fd-canvas { position: absolute; inset: 0; }
+  .fd-canvas :global(canvas:focus-visible) { outline: 2px solid var(--cyan); outline-offset: -4px; }
+  .fd-veil { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--bg); opacity: calc(var(--p, 0) * .66); }
+
+  /* The first screen: a window, so touches pass through to the grid. */
+  .fd {
+    position: relative; z-index: 2; pointer-events: none;
+    /* 84% of the screen minus the header on phones, so the next section peeks in. */
+    height: calc(84svh - var(--header-h, 59px)); min-height: 420px;
+  }
+  /* Mouse/trackpad screens: the whole first screen (the wheel scrolls past it). */
+  @media (hover: hover) and (pointer: fine) {
+    .fd { height: calc(100svh - var(--header-h, 59px)); }
+  }
   .fd-ov {
-    position: absolute; inset: 0; pointer-events: none;
+    position: absolute; inset: 0;
     display: flex; flex-direction: column; justify-content: space-between;
     padding: clamp(18px, 3vw, 36px) max(4vw, 16px) clamp(16px, 2.5vw, 28px);
   }
   .fd-ov :global(h1) {
     font-family: var(--font-display);
-    font-size: clamp(34px, 5.4vw, 64px);
-    line-height: 1.08;
-    max-width: 16ch;
-    margin: 0;
-    text-wrap: balance;
-    text-shadow: 0 2px 22px #000c;
+    font-size: clamp(36px, 6vw, 76px);
+    line-height: 1.08; max-width: 15ch; margin: 0;
+    text-wrap: balance; text-shadow: 0 1px 6px #0008;
   }
   .fd-ov :global(h1 span) { color: var(--green); }
   .fd-kicker, .fd-hint, .fd-readout, .fd-next { font-family: var(--font-mono); font-size: 14px; }
-  .fd-kicker { color: var(--orange); margin: 0 0 10px; text-shadow: 0 1px 8px #000; }
-  .fd-hint { color: var(--ink); opacity: .85; margin: 12px 0 0; text-shadow: 0 1px 10px #000; }
+  .fd-kicker { color: var(--orange); margin: 0 0 12px; }
+  .fd-hint { color: var(--ink); opacity: .85; margin: 14px 0 0; }
   .fd-readout {
     pointer-events: auto;
     display: grid; grid-template-columns: auto minmax(120px, 1fr) auto auto;
@@ -147,7 +201,7 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
     border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; min-height: 32px;
   }
   .fd-pause:hover { color: var(--green); }
-  .fd-canvas :global(canvas:focus-visible) { outline: 2px solid var(--cyan, #66D9EF); outline-offset: -4px; }
+  .fd-pause[aria-pressed="true"] { color: var(--green); border-color: var(--green); }
   .fd-ramp {
     position: relative; height: 8px; border-radius: 4px;
     background: linear-gradient(90deg, #E6DB74, #A6E22E, #66D9EF, #AE81FF, #F92672, #FD971F);
@@ -166,5 +220,8 @@ const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span>$1</span>');
     .fd-pause { grid-column: 2; grid-row: 1; }
     .fd-ramp { grid-column: 1 / -1; grid-row: 2; }
     .fd-n { grid-column: 1 / -1; grid-row: 3; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fd-bg { transform: none; }
   }
 </style>

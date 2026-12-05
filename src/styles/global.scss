@@ -12,6 +12,9 @@
   --orange: #{$orange}; --purple: #{$purple};
   --font-display: #{$font-display}; --font-body: #{$font-body}; --font-mono: #{$font-mono};
   --header-h: 59px;
+  // One colour per idea, site-wide (see /colophon/ and the colour key).
+  --touch: var(--pink); --sense: var(--green); --resp: var(--orange);
+  --aside: var(--purple); --link: var(--cyan); --head: var(--yellow);
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -22,13 +25,10 @@ body {
   color: var(--ink);
   font: 16.5px/1.6 var(--font-body);
   overflow-x: clip;
-  // Squared paper
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-attachment: fixed;
 }
+// Layers: the front door (0) and graph paper (1, components/paper) sit behind
+// the page; header above everything.
+body > main, .site-footer { position: relative; z-index: 2; }
 
 a { color: var(--cyan); text-underline-offset: 3px; }
 a:hover { color: var(--green); }
@@ -48,7 +48,7 @@ th { font-family: var(--font-display); }
 
 /* ---------- Header ---------- */
 .site-header {
-  position: sticky; top: 0; z-index: 5;
+  position: sticky; top: 0; z-index: 10;
   background: color-mix(in srgb, var(--bg2) 88%, transparent);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
@@ -82,23 +82,20 @@ th { font-family: var(--font-display); }
 .meta dt { color: var(--dim); }
 .meta dd { margin: 0; }
 
-/* ---------- Body: text column + margin rail ---------- */
-.content-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) $rail;
-  gap: 40px;
-  padding-bottom: 64px;
-  position: relative; // sidenotes.js positions notes into the rail from here
-}
-.prose { max-width: 70ch; }
-.prose > * + * { margin-top: 0; }
-.prose h2 { font-size: 28px; margin: 36px 0 10px; color: var(--yellow); }
+/* ---------- Body text (layout and margins: _hybrid.scss) ---------- */
+.prose h2 { font-size: 28px; margin: 44px 0 12px; color: var(--head); }
 .prose h3 { font-size: 21px; margin: 28px 0 8px; color: var(--cyan); }
 .prose img { display: block; margin: 20px 0; border-radius: 6px; }
-// Wide media (code-compare, figures, STL viewer, tables) may use the full column.
-.content-layout .wide, .code-compare, figure.post-figure { max-width: none; }
+.prose blockquote { margin: 24px 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--touch); font-style: italic; color: #e6e6dc; }
+.wide, .code-compare, figure.post-figure, .prose > .chapters { max-width: none; }
 
-.sidebar { position: relative; }
+/* Maturity labels: how finished a project is. */
+.stage { font: 12px/1 var(--font-mono); padding: 4px 7px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+.stage.sketch { color: var(--yellow); }
+.stage.prototype { color: var(--cyan); }
+.stage.tested { color: var(--green); }
+.stage.live { background: var(--green); color: var(--bg); border-color: var(--green); }
+.page-head .kicker .stage { vertical-align: 1px; margin-left: 4px; }
 // Each sidebar block reads as a margin note.
 .sidebar-section {
   border: 1px dashed var(--purple); border-radius: 6px;
@@ -116,9 +113,6 @@ th { font-family: var(--font-display); }
 .sidebar-section.next { border-color: var(--cyan); }
 .sidebar-section.next h2 { color: var(--cyan); }
 
-@media (max-width: $breakpoint) {
-  .content-layout { grid-template-columns: 1fr; gap: 10px; }
-}
 
 /* ---------- Home sections ---------- */
 .home-section { padding-block: clamp(36px, 6vw, 80px); border-top: 1px dashed var(--line); }
@@ -134,7 +128,7 @@ th { font-family: var(--font-display); }
   background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
   color: var(--ink); text-decoration: none; transition: transform .2s, border-color .2s;
 }
-.ch:hover { transform: translateY(-4px); border-color: var(--c); color: var(--ink); }
+.ch:hover { border-color: var(--c); color: var(--ink); }
 .ch .ch-fig { display: block; width: 100%; aspect-ratio: 30 / 17; object-fit: cover; background: #191a16; margin: 0; border-radius: 0; }
 .ch .ch-body { padding: 18px 20px 22px; }
 .ch h3 { font-size: 24px; margin: 0 0 6px; color: var(--c); }
@@ -142,18 +136,6 @@ th { font-family: var(--font-display); }
 .ch .mono { display: block; margin-bottom: 8px; color: var(--ink); }
 .live { color: var(--bg); background: var(--green); padding: 1px 7px; border-radius: 3px; }
 
-/* Notebook timeline */
-.nb { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 0 24px; }
-.nb .d { color: var(--orange); padding-top: 20px; text-align: right; font-family: var(--font-mono); font-size: 14px; }
-.nb .e { border-left: 2px solid var(--line); padding: 18px 0 18px 24px; position: relative; }
-.nb .e::before {
-  content: ""; position: absolute; left: -7px; top: 26px; width: 12px; height: 12px;
-  border-radius: 50%; background: var(--bg); border: 2px solid var(--orange);
-}
-.nb h3 { font-size: 20px; margin: 0; }
-.nb h3 a { color: var(--ink); text-decoration: none; }
-.nb h3 a:hover { color: var(--green); }
-.nb p { margin: 4px 0 0; color: var(--dim); }
 .pill { font-family: var(--font-mono); font-size: 13px; color: var(--purple); margin-right: 8px; }
 
 /* Two cards */
@@ -168,25 +150,16 @@ th { font-family: var(--font-display); }
   .chapters, .two { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .nb { grid-template-columns: 1fr; }
-  .nb .d { text-align: left; padding: 14px 0 0 24px; border-left: 2px solid var(--line); }
   .site-nav a { font-size: 15px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ch { transition: none; }
-  .ch:hover { transform: none; }
 }
 
 .after-h { font-size: 28px; color: var(--yellow); margin: 36px 0 10px; }
-.content-main > .chapters, .content-main > .nb { margin-top: 8px; }
+
 
 // Keep the footer at the bottom on short pages.
 body { display: flex; flex-direction: column; min-height: 100svh; }
 body > main { flex: 1; }
 
-// sidenotes.js anchors notes to the right edge of .content-layout; inside a
-// .wrap that edge includes the side padding, so inset by the same amount.
-.wrap.content-layout .sidenote--positioned { right: max(4vw, 16px); }
 
 // Phones: a compact header that scrolls away, so the front door and the
 // text get the screen. Social links are still in the footer.
@@ -212,3 +185,16 @@ body > main { flex: 1; }
   font-family: var(--font-mono); font-size: 14px; color: var(--orange);
   border: 1px dashed var(--orange); border-radius: 4px; padding: 10px 14px;
 }
+
+// Colophon colour swatches.
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 18px 0; }
+.swatches div { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--bg2); }
+.swatches i { display: block; height: 22px; border-radius: 3px; margin-bottom: 8px; }
+
+// Home: the projects not shown as cards, as a compact list.
+.also { margin-top: 26px; border-top: 1px dashed var(--line); font: 14px var(--font-mono); }
+.also a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 4px; border-bottom: 1px dashed var(--line); text-decoration: none; color: var(--ink); }
+.also a:hover { background: #ffffff08; }
+.also .t { color: var(--dim); }
+.home-section .sub { color: var(--dim); margin: -16px 0 28px; max-width: 60ch; }
+.also-b { display: flex; gap: 6px; }

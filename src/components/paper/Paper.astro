@@ -1,0 +1,39 @@
+---
+// Graph paper behind every page: major lines every 5 squares, faint minor
+// lines. On article pages it fades out under the text column, so the words
+// sit on a quiet ground (src/layouts/ArticleLayout.astro adds the paper
+// sheet). On the home page it fades in as you scroll past the front door.
+// To remove: delete this folder and the <Paper /> line in BaseLayout.astro.
+---
+<div class="paper" aria-hidden="true"></div>
+
+<script>
+  // Tell the CSS where the text column is, so the grid can fade there.
+  const root = document.documentElement;
+  const measure = () => {
+    const a = document.querySelector<HTMLElement>('.sheet .prose');
+    if (!a) { root.style.setProperty('--fl', '50vw'); root.style.setProperty('--fr', '50vw'); return; }
+    const r = a.getBoundingClientRect(), cs = getComputedStyle(a);
+    root.style.setProperty('--fl', `${r.left + parseFloat(cs.paddingLeft) - 18}px`);
+    root.style.setProperty('--fr', `${r.right - parseFloat(cs.paddingRight) + 18}px`);
+  };
+  measure();
+  addEventListener('resize', measure);
+</script>
+
+<style is:global>
+  .paper {
+    --maj: #403f33; --min: #34352c;
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background-image:
+      linear-gradient(var(--maj) 1px, transparent 1px), linear-gradient(90deg, var(--maj) 1px, transparent 1px),
+      linear-gradient(var(--min) 1px, transparent 1px), linear-gradient(90deg, var(--min) 1px, transparent 1px);
+    background-size: 140px 140px, 140px 140px, 28px 28px, 28px 28px;
+    background-position: -1px -1px;
+    --fade: linear-gradient(90deg, #000 calc(var(--fl, 50vw) - 56px), rgba(0,0,0,.14) var(--fl, 50vw),
+                            rgba(0,0,0,.14) var(--fr, 50vw), #000 calc(var(--fr, 50vw) + 56px));
+    -webkit-mask-image: var(--fade); mask-image: var(--fade);
+  }
+  /* Home: no fade (no text column); it appears as the front door blurs away. */
+  [data-page="home"] .paper { opacity: var(--p, 0); -webkit-mask-image: none; mask-image: none; }
+</style>

@@ -1,4 +1,6 @@
-/* front-door.js : a touchable cellular automaton.  v2 (5 Dec 2026)
+/* front-door.js : a touchable cellular automaton.  v2.1 (5 Dec 2026, refine mockup)
+ * v2.1 adds: opts.poison (elements whose words or glyphs kill cells), door.refreshPoison(),
+ *           opts.poisonMode 'glyphs' | 'words', door.setPoisonMode(), door.setPace(0..1).
  * Grown from Made of Life (Satya, Coding for Robotics, Nov 2026):
  *   https://github.com/satyapraneet63/C4R-Made-of-Life
  * Same Generations B/S/C logic and rule presets. Made of Life switched between
@@ -97,9 +99,10 @@ export function mountFrontDoor(el, opts = {}) {
     adaptive: true,      // coarsen and slow down if the device can't keep up
     keyboard: true,      // focusable, arrow keys / Space / Enter
     label: 'A living cellular automaton. Touch, stroke, hold or poke it.',
-    poison: [],          // elements laid over the canvas whose text is poison: no cell lives under a letter
-    poisonHalo: 0.14,    // extra dead margin around each letter, as a fraction of its font size
     onRead: null,        // callback(reading) ~10x a second
+    poison: [],          // elements whose text is poison to cells, so it stays readable over the grid
+    poisonMode: 'glyphs',// 'glyphs': cells hug the letter shapes; 'words': a clear box per word
+    poisonPad: 7,        // css px of clear space around the poison
   }, opts);
 
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -143,8 +146,8 @@ export function mountFrontDoor(el, opts = {}) {
   const RC = LADDER.map(r => r.C);
   const L = LADDER.length - 1;
 
-  let poison = null;   // Uint8Array(W*H): 1 where a letter of the overlaid text sits
   let W = 0, H = 0, MW = 0, MH = 0, cell = 8, k = 1, grid, next, mood, moodTmp, img, px, XM, XP, gen = 0;
+  let poisonIdx = new Int32Array(0), pace = 1;
   let seed = 0x9e3779b9;
   const rand = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
 
@@ -178,46 +181,59 @@ export function mountFrontDoor(el, opts = {}) {
       for (let y = 0; y < MH; y++) { const sy = ((y * oMH / MH) | 0) * oMW; for (let x = 0; x < MW; x++) mood[y * MW + x] = oMood[sy + ((x * oMW / MW) | 0)]; }
     } else sprinkle(W / 2, H / 2, Math.min(W, H) / 4 / k, 0.35);   // starting seed, as centre_seed() in main.py
     kb.x = Math.min(kb.x, W - 1); kb.y = Math.min(kb.y, H - 1);
-    buildPoison();
+    refreshPoison();
   }
 
-  // Draw the overlaid text, word by word at its real position and font, onto a
-  // tiny canvas one pixel per cell. Wherever ink lands, cells die. Letters thus
-  // stay readable on a clear ground while life grows around their shapes.
-  function buildPoison() {
-    const els = (o.poison || []).filter(Boolean);
-    if (!els.length || !W) { poison = null; return; }
-    const pc = document.createElement('canvas'); pc.width = W; pc.height = H;
-    const g = pc.getContext('2d', { willReadFrequently: true });
-    g.scale(1 / cell, 1 / cell);
-    g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
-    g.fillStyle = g.strokeStyle = '#fff';
-    const base = el.getBoundingClientRect();
-    const range = document.createRange();
-    for (const root of els) {
-      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-        const cs = getComputedStyle(n.parentElement);
-        if (cs.visibility === 'hidden' || cs.display === 'none') continue;
-        const size = parseFloat(cs.fontSize);
-        g.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
-        g.lineWidth = Math.max(cell * 2, size * o.poisonHalo * 2);
-        const m = g.measureText('Hg'), asc = m.fontBoundingBoxAscent ?? size * 0.8, desc = m.fontBoundingBoxDescent ?? size * 0.2;
-        const re = /\S+/g, t = n.textContent;
-        for (let w; (w = re.exec(t)); ) {
-          range.setStart(n, w.index); range.setEnd(n, w.index + w[0].length);
-          for (const b of range.getClientRects()) {      // a word split across lines gives two rects
-            if (!b.width) continue;
-            const x = b.left - base.left, y = b.top - base.top + (b.height - asc - desc) / 2 + asc;
-            g.strokeText(w[0], x, y); g.fillText(w[0], x, y);
-          }
-        }
+  // ---- Poison: text over the grid stays readable because cells can't live under it ----
+  const pc = document.createElement('canvas'), pctx = pc.getContext('2d', { willReadFrequently: true });
+  function wordRects(root, fn) {
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const t = n.textContent, re = /\S+/g; let m;
+      while ((m = re.exec(t))) {
+        range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+        for (const r of range.getClientRects()) fn(r, m[0], n.parentElement);
       }
     }
-    const d = g.getImageData(0, 0, W, H).data;
-    poison = new Uint8Array(W * H);
-    for (let i = 0; i < poison.length; i++) poison[i] = d[i * 4 + 3] > 40 ? 1 : 0;
   }
+  function refreshPoison() {
+    const els = (o.poison || []).filter(Boolean);
+    if (!els.length || !W) { poisonIdx = new Int32Array(0); return; }
+    const cr = canvas.getBoundingClientRect();
+    pc.width = W; pc.height = H;
+    pctx.clearRect(0, 0, W, H); pctx.fillStyle = '#fff'; pctx.textBaseline = 'middle';
+    const pad = o.poisonPad / cell;
+    let any = false;
+    for (const e of els) wordRects(e, (r, word, pe) => {
+      const x = (r.left - cr.left) / cell, y = (r.top - cr.top) / cell, w = r.width / cell, h = r.height / cell;
+      if (x + w < -pad || y + h < -pad || x > W + pad || y > H + pad) return;
+      any = true;
+      if (o.poisonMode === 'words') { pctx.fillRect(x - pad, y - pad * 0.6, w + 2 * pad, h + 1.2 * pad); return; }
+      const cs = getComputedStyle(pe), fs = parseFloat(cs.fontSize) / cell;
+      pctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+      const mw = pctx.measureText(word).width || w;
+      pctx.save(); pctx.translate(x, y + h / 2); pctx.scale(w / mw, 1); pctx.fillText(word, 0, 0); pctx.restore();
+    });
+    if (!any) { poisonIdx = new Int32Array(0); return; }
+    const a = pctx.getImageData(0, 0, W, H).data;
+    let m = new Uint8Array(W * H);
+    for (let i = 0; i < m.length; i++) m[i] = a[i * 4 + 3] > 60;
+    if (o.poisonMode !== 'words') {           // grow the glyphs outward by the pad: a clear halo round each letter
+      const R = Math.max(1, Math.round(pad)), t = new Uint8Array(W * H);
+      for (let y = 0; y < H; y++) { let run = -1e9; const r0 = y * W;
+        for (let x = 0; x < W; x++) { if (m[r0 + x]) run = x; if (x - run <= R) t[r0 + x] = 1; }
+        run = 1e9; for (let x = W - 1; x >= 0; x--) { if (m[r0 + x]) run = x; if (run - x <= R) t[r0 + x] = 1; } }
+      const u = new Uint8Array(W * H);
+      for (let x = 0; x < W; x++) { let run = -1e9;
+        for (let y = 0; y < H; y++) { if (t[y * W + x]) run = y; if (y - run <= R) u[y * W + x] = 1; }
+        run = 1e9; for (let y = H - 1; y >= 0; y--) { if (t[y * W + x]) run = y; if (run - y <= R) u[y * W + x] = 1; } }
+      m = u;
+    }
+    let n = 0; for (let i = 0; i < m.length; i++) n += m[i];
+    poisonIdx = new Int32Array(n); n = 0;
+    for (let i = 0; i < m.length; i++) if (m[i]) poisonIdx[n++] = i;
+  }
+  function applyPoison() { const g = grid; for (let i = 0; i < poisonIdx.length; i++) g[poisonIdx[i]] = 0; }
 
   function sprinkle(cx, cy, rad, density) {
     rad *= k;
@@ -263,10 +279,11 @@ export function mountFrontDoor(el, opts = {}) {
           if (s === 1) ns = (RS[r] >> n) & 1 ? 1 : (RC[r] > 2 ? 2 : 0);
           else ns = (RB[r] >> n) & 1 ? 1 : 0;
         }
-        next[i] = poison && poison[i] ? 0 : ns;
+        next[i] = ns;
       }
     }
     const t = grid; grid = next; next = t;
+    applyPoison();
   }
 
   // Mood field relaxes toward rest and diffuses a little, so feelings spread.
@@ -285,6 +302,7 @@ export function mountFrontDoor(el, opts = {}) {
   }
 
   function draw() {
+    applyPoison();
     const B = MOOD_BUCKETS - 1;
     for (let y = 0; y < H; y++) {
       const mrow = (y >> MBS) * MW, brow = (y & 3) << 2, y0 = y * W;
@@ -561,6 +579,7 @@ export function mountFrontDoor(el, opts = {}) {
     // Wilder worlds run faster: 8 to 24 generations a second; 3 with reduced motion; 6 under the flash guard.
     let hz = reduced ? 3 : (8 + 16 * Math.min(1, r.mood * 1.2 + r.agitation * 0.4)) * hzScale;
     if (t < guardUntil) hz = Math.min(hz, 6);
+    hz *= pace;
     acc += dt;
     let n = 0; while (acc > 1 / hz && n < 3) { stepCA(); acc -= 1 / hz; n++; }
     if (n === 3) acc = 0;
@@ -581,7 +600,9 @@ export function mountFrontDoor(el, opts = {}) {
     pause() { if (running) { cancelAnimationFrame(raf); running = false; } },
     resume() { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } },
     reset() { build(false); },
-    updatePoison() { buildPoison(); },   // call after the overlaid text moves or its font loads
+    refreshPoison,
+    setPoisonMode(m) { o.poisonMode = m; refreshPoison(); },
+    setPace(p) { pace = Math.max(0.05, Math.min(1, p)); },
     setMotion(m) { o.motion = m; reduced = m === 'reduced' || (m === 'auto' && mq.matches); },
     get paused() { return !running; },
     destroy() {

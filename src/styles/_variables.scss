@@ -24,4 +24,5 @@ $font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
 $wrap: 1180px;              // page width
 $rail: 260px;               // sidebar / margin-note column
-$breakpoint: 860px;         // below this, sidebar stacks under the text (keep in sync with src/scripts/sidenotes.js)
+$breakpoint: 860px;         // below this, card grids and two-column pieces stack
+$wide: 980px;               // from here, article pages get both margins (hybrid layout; keep in sync with src/scripts/notes.js)

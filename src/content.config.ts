@@ -56,6 +56,12 @@ const projects = defineCollection({
     tags: z.array(z.string()).default([]),
     // An interactive module shown under the title. Known: "puffball-v1".
     interactive: z.enum(['puffball-v1']).optional(),
+    // Maturity label: how finished it is. Shown on its card and page.
+    stage: z.enum(['sketch', 'prototype', 'tested', 'live']).optional(),
+    // Optional short word under a section's § number, keyed by heading id
+    // (the heading in lower case, spaces as hyphens), e.g.
+    //   sections: { the-squeeze-sensor: "tested" }
+    sections: z.record(z.string(), z.string()).default({}),
   }),
 });
 

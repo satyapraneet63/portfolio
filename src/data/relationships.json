@@ -1,11 +1,14 @@
 {
   "about": [
     { "heading": "The work", "links": ["projects", "notebook"] },
-    { "heading": "Outside the lab", "links": ["art", "no-fixed-point", "interests"] }
+    { "heading": "Outside the lab", "links": ["art", "no-fixed-point", "interests"] },
+    { "heading": "Also", "links": ["now", "colophon"] }
   ],
   "art": [{ "heading": "Outside the lab", "links": ["about", "no-fixed-point", "interests"] }],
   "no-fixed-point": [{ "heading": "Outside the lab", "links": ["about", "art", "interests"] }],
   "interests": [{ "heading": "Outside the lab", "links": ["about", "art", "no-fixed-point"] }],
   "resume": [],
-  "contact": []
+  "contact": [],
+  "now": [{ "heading": "More", "links": ["projects", "about", "colophon"] }],
+  "colophon": [{ "heading": "More", "links": ["projects", "now", "about"] }]
 }

@@ -74,6 +74,26 @@ history and describes `main` only. New layout: see README.md "Where things live"
   were added to front-door.js for this.
 - No separate static / no-JS versions of interactive pieces (Satya, 5 Dec): assume
   a modern browser. Keep reduced-motion and pause support.
+- Refined design (Satya's picks, 5 Dec, from the Studio "refine" mockup), all modular:
+  - Front door is a fixed layer behind the home page (`FrontDoor.astro`): blurs,
+    dims and slows as you scroll (`--p` on <html>); mouse trail / tap-to-poke
+    while reading; emits `frontdoor:read` events. front-door.js is the mockup's
+    v2.1 (poison glyphs + `refreshPoison()` / `setPace()`).
+  - `components/paper/`: fixed graph paper, fades under the text column; home
+    fades it in on scroll. Article pages sit on a `.sheet`.
+  - Hybrid layout (`ArticleLayout.astro`, `_hybrid.scss`): § numbers in the left
+    margin, `<Sidenote>` notes + rail in the right margin (>=980px); below that,
+    notes open by tapping their number and the rail moves under the text.
+    Optional `sections:` front matter adds a word under a § number. No dates in
+    the margins and no "last updated" anywhere (Satya: keep dates light).
+    No handwritten notes.
+  - `stage:` maturity labels (sketch/prototype/tested/live) on cards and pages.
+  - Colour key (`components/colour-key/`): wrap phrases in `<span data-k="touch|sense|resp">`.
+  - Linked references (`scripts/references.js` via `LinkedRefs.astro`).
+  - Dented cards + silent loops (ProjectCards/ProjectFigure), dated Notebook
+    index (Timeline.astro), "Your visit" chart (VisitChart.astro), Now and
+    Colophon pages (`src/pages/now.md`, `colophon.md`).
+  - The "squeeze figure" is the existing Puffball v1 explainer.
 - Project dates for 3D printing / home server / website come from git history
   (first post / first commit); electronics and ventures are undated.
 

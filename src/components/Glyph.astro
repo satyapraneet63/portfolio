@@ -1,0 +1,10 @@
+---
+// A glider (the Game of Life's smallest traveller) as a section divider.
+---
+<div class="glyph" aria-hidden="true"><i><b></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b></i></div>
+<style>
+  .glyph { display: flex; justify-content: center; padding: 8px 0; position: relative; z-index: 2; }
+  i { display: grid; grid-template-columns: repeat(3, 6px); gap: 2px; }
+  b { width: 6px; height: 6px; }
+  b.on { background: var(--touch); }
+</style>

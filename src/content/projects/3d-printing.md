@@ -1,4 +1,5 @@
 ---
+stage: tested
 title: "3D Printing"
 image: 3dprinter.JPEG
 date: 2025-10-06

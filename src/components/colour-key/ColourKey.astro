@@ -1,0 +1,52 @@
+---
+// One colour per idea, site-wide. In a project's Markdown, wrap a phrase:
+//   <span data-k="touch">squeeze the dome</span>   pink   = touch going in
+//   <span data-k="sense">how hard you squeezed</span> green  = what's sensed
+//   <span data-k="resp">chirps back</span>          orange = the response
+// The key appears under the page title (ArticleLayout adds it when the text
+// uses data-k). Point at, tap or tab to a colour, or a coloured phrase, and
+// everything of that kind on the page lights up; the rest dims.
+// To remove: delete this folder and its line in ArticleLayout.astro.
+---
+<div class="keyrow" aria-label="Colour key">
+  <span data-k="touch" tabindex="0">touch in</span>
+  <span data-k="sense" tabindex="0">sensed</span>
+  <span data-k="resp" tabindex="0">response</span>
+  <span class="k-aside">aside</span>
+</div>
+
+<script>
+  const B = document.body;
+  for (const el of document.querySelectorAll<HTMLElement>('[data-k]')) {
+    const k = el.dataset.k!;
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') B.dataset.focus = k; });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') delete B.dataset.focus; });
+    el.addEventListener('click', (e) => {
+      if ((e as PointerEvent).pointerType === 'mouse') return;
+      e.stopPropagation();
+      B.dataset.focus === k ? delete B.dataset.focus : (B.dataset.focus = k);
+    });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) B.dataset.focus = k; });
+    el.addEventListener('blur', () => { if (B.dataset.focus === k) delete B.dataset.focus; });
+  }
+  document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-k]')) delete B.dataset.focus; });
+</script>
+
+<style is:global>
+  [data-k="touch"] { color: var(--touch); }
+  [data-k="sense"] { color: var(--sense); }
+  [data-k="resp"] { color: var(--resp); }
+  [data-k] { border-bottom: 1px dotted currentColor; cursor: help; transition: opacity .2s, filter .2s; }
+  body[data-focus] [data-k] { opacity: .28; }
+  body[data-focus="touch"] [data-k="touch"], body[data-focus="sense"] [data-k="sense"],
+  body[data-focus="resp"] [data-k="resp"] { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+  .keyrow { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 16px; color: var(--dim); font: 14px var(--font-mono); }
+  .keyrow [data-k] { border: 0; }
+  .keyrow span::before {
+    content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+    background: currentColor; margin-right: 6px; vertical-align: -1px;
+  }
+  .keyrow .k-aside { color: var(--aside); }
+  @media (prefers-reduced-motion: reduce) { [data-k] { transition: none; } }
+</style>

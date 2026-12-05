@@ -1,28 +1,44 @@
 ---
-// Shared shape for every non-home page: a title block, then the text column
-// with a margin rail beside it (stacked below the text on narrow screens).
+// Shared shape for every non-home page: a title block, then a paper sheet
+// holding the text in the "hybrid" layout (styles in _hybrid.scss):
+// § numbers in the left margin, margin notes and the rail in the right.
 //   slot (default)  the article text
-//   slot "after"    things under the text, e.g. a timeline of entries
-//   slot "rail"     margin notes: <section class="sidebar-section">…</section>
+//   slot "after"    things under the text, e.g. the Notebook entries list
+//   slot "rail"     margin blocks: <section class="sidebar-section">…</section>
 //   slot "hero"     full-width piece between the title block and the text
 //   slot "head"     extra tags for <head>
 import BaseLayout from './BaseLayout.astro';
+import ColourKey from '../components/colour-key/ColourKey.astro';
 
 interface Props {
   title: string;
   description?: string;
   image?: string;
   kicker?: string;
+  stages?: string[];                  // maturity labels: sketch | prototype | tested | live
   lede?: string;
   summary?: string;
   meta?: { label: string; value: string; href?: string }[];
+  colourKey?: boolean;                // show the colour key (text uses data-k spans)
+  sections?: Record<string, string>;  // heading id -> a short word for the left margin
 }
-const { title, description, image, kicker, lede, summary, meta = [] } = Astro.props;
+const { title, description, image, kicker, stages = [], lede, summary, meta = [], colourKey = false, sections = {} } = Astro.props;
+
+// The rail is rendered once and placed twice: in the right margin on wide
+// screens, under the text on narrow ones (only one is ever displayed).
+const rail = Astro.slots.has('rail') ? (await Astro.slots.render('rail')).trim() : '';
+
+// Optional words under each § number, as CSS (no script needed).
+const sectionCss = Object.entries(sections)
+  .filter(([id]) => /^[a-z0-9-]+$/.test(id))
+  .map(([id, t]) => `.prose > h2#${id}::after{content:${JSON.stringify(t)}}`)
+  .join('');
 ---
 <BaseLayout title={title} description={description ?? summary ?? lede} image={image}>
   <slot name="head" slot="head" />
+  {sectionCss && <style set:html={sectionCss} slot="head" />}
   <div class="wrap page-head">
-    {kicker && <p class="kicker">{kicker}</p>}
+    {(kicker || stages.length > 0) && <p class="kicker">{kicker}{stages.map((s) => <> <span class={`stage ${s}`}>{s}</span></>)}</p>}
     <h1>{title}</h1>
     {lede && <p class="lede">{lede}</p>}
     {summary && <p class="summary">{summary}</p>}
@@ -36,13 +52,17 @@ const { title, description, image, kicker, lede, summary, meta = [] } = Astro.pr
         ))}
       </dl>
     )}
+    {colourKey && <ColourKey />}
   </div>
   {Astro.slots.has('hero') && <div class="wrap page-hero"><slot name="hero" /></div>}
-  <div class="wrap content-layout">
-    <div class="content-main">
-      <article class="prose"><slot /></article>
-      <slot name="after" />
+  <div class="wrap">
+    <div class="sheet">
+      <article class="prose">
+        {rail && <aside class="sidebar rail-top" set:html={rail} />}
+        <slot />
+        <slot name="after" />
+      </article>
+      {rail && <aside class="sidebar rail-end" set:html={rail} />}
     </div>
-    <aside class="sidebar"><slot name="rail" /></aside>
   </div>
 </BaseLayout>

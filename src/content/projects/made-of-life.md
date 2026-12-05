@@ -1,4 +1,5 @@
 ---
+stage: prototype
 title: "Made of Life"
 subtitle: "A Game of Life shaped by bodies, shadows and a goddess"
 series: Touch

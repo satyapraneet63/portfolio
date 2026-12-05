@@ -1,11 +1,13 @@
 ---
-// Tufte-style margin note. Write it inline, mid-paragraph, in an .mdx file:
+// Margin note. Write it inline, mid-paragraph, in an .mdx file:
 //   ...end of a sentence.<Sidenote n="1">The aside text.</Sidenote> More text...
-// On wide screens a small script moves it into the sidebar next to its
-// paragraph; otherwise (or without JavaScript) it shows in place.
-// The script below is bundled by Astro and only added to pages that use this.
-interface Props { n: string | number }
-const { n } = Astro.props;
+// Optional: title="Why fabric?" for a small heading, c="var(--green)" to
+// colour it by idea. Wide screens: it sits in the right margin, level with
+// its sentence. Narrow screens: tap the number to open it under the text.
+// The script is bundled only onto pages that use this.
+interface Props { n: string | number; title?: string; c?: string }
+const { n, title, c } = Astro.props;
+const id = `note-${n}`;
 ---
-<span class="sidenote-marker">{n}</span><span class="sidenote"><span class="sidenote-marker">{n}</span><slot /></span>
-<script src="../scripts/sidenotes.js"></script>
+<button type="button" class="mk" aria-expanded="false" aria-controls={id} aria-label={`Note ${n}`}>{n}</button><span class="note" id={id} role="note" style={c ? `--c:${c}` : undefined}><b>{n}{title && <>{'  '}{title}</>}</b><slot /></span>
+<script src="../scripts/notes.js"></script>

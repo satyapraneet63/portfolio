@@ -44,3 +44,11 @@ export function seriesOf(p: Project, all: Project[]) {
   if (!p.data.series) return [];
   return all.filter((q) => q.data.series === p.data.series).sort((a, b) => (a.data.part ?? 0) - (b.data.part ?? 0));
 }
+
+// Maturity labels for a project: its `stage`, plus "live" when it's ongoing.
+export function badges(d: Project['data']): string[] {
+  const out: string[] = [];
+  if (d.status === 'live' && d.stage !== 'live') out.push('live');
+  if (d.stage) out.push(d.stage);
+  return out;
+}

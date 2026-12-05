@@ -1,5 +1,6 @@
 ---
-// Notebook entries as a dated timeline (home page and /notebook/).
+// Notebook entries as a plain dated index, newest first (home page,
+// /notebook/ and under each project).
 import type { CollectionEntry } from 'astro:content';
 import { formatShort } from '../lib/dates';
 
@@ -7,16 +8,26 @@ interface Props { entries: CollectionEntry<'notebook'>[] }
 const { entries } = Astro.props;
 ---
 {entries.length > 0 && (
-  <div class="nb">
+  <ol class="idx">
     {entries.map((e) => (
-      <>
-        <div class="d"><time datetime={e.data.date.toISOString()}>{formatShort(e.data.date)}</time></div>
-        <div class="e">
-          {e.data.categories.map((c) => <span class="pill">#{c}</span>)}
-          <h3><a href={`/notebook/${e.id}/`}>{e.data.title}</a></h3>
-          {e.data.summary && <p>{e.data.summary}</p>}
-        </div>
-      </>
+      <li>
+        <time datetime={e.data.date.toISOString()}>{formatShort(e.data.date)}</time>
+        <a href={`/notebook/${e.id}/`}>{e.data.title}</a>
+        <span class="t">{e.data.categories.map((c) => `#${c}`).join(' ')}</span>
+      </li>
     ))}
-  </div>
+  </ol>
 )}
+
+<style is:global>
+  .idx { list-style: none; margin: 0; padding: 0; font: 15px/1.5 var(--font-mono); }
+  .idx li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 18px; padding: 9px 4px; border-bottom: 1px dashed var(--line); }
+  .idx time { color: var(--orange); }
+  .idx a { color: var(--ink); text-decoration: none; }
+  .idx a:hover { color: var(--green); }
+  .idx .t { color: var(--aside); }
+  @media (max-width: 600px) {
+    .idx li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+    .idx time { grid-column: 1 / -1; }
+  }
+</style>

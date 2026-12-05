@@ -1,4 +1,5 @@
 ---
+stage: tested
 title: "Home Server"
 image: raspi.JPEG
 date: 2025-10-06

@@ -1,0 +1,77 @@
+---
+// "Your visit": a strip chart of how you touched the front door, drawn from
+// its readings (the 'frontdoor:read' event). Kept only in this tab; nothing
+// is recorded or sent. To remove: delete this file and its line in
+// HomeLayout.astro.
+---
+<div class="visit" aria-live="off">
+  <h3 class="mono">Your visit, as the front page felt it</h3>
+  <canvas aria-hidden="true"></canvas>
+  <div class="stats mono">
+    <span>touched <b data-v="touched">0 s</b></span>
+    <span>stroked <b data-v="stroked">0 s</b></span>
+    <span>held <b data-v="held">0 s</b></span>
+    <span>pokes <b data-v="pokes">0</b></span>
+    <span>mostly <b data-v="mostly">resting</b></span>
+  </div>
+  <p class="mono note-line">// kept only in this tab. Nothing is recorded or sent.</p>
+</div>
+
+<script>
+  const RAMP = ['#E6DB74', '#A6E22E', '#66D9EF', '#AE81FF', '#F92672', '#FD971F'];
+  const box = document.querySelector<HTMLElement>('.visit');
+  if (box) {
+    const cv = box.querySelector('canvas')!, cx = cv.getContext('2d')!;
+    const out = (k: string, v: string) => { box.querySelector(`[data-v="${k}"]`)!.textContent = v; };
+    const samples: { m: number; t: boolean }[] = [];
+    const counts: Record<string, number> = {};
+    let acc = 0, touched = 0, stroked = 0, held = 0, pokes = 0, lastJ = 0, lastT = performance.now();
+
+    const draw = () => {
+      const w = cv.clientWidth, h = cv.clientHeight, d = devicePixelRatio || 1;
+      if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+      cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+      cx.strokeStyle = '#2f302a';
+      for (let i = 1; i < 6; i++) { cx.beginPath(); cx.moveTo(0, (h * i) / 6); cx.lineTo(w, (h * i) / 6); cx.stroke(); }
+      const n = samples.length, bw = w / 180;
+      samples.forEach((s, i) => {
+        const x = w - (n - i) * bw, y = h - 4 - s.m * (h - 10);
+        cx.fillStyle = RAMP[Math.min(5, Math.round(s.m * 5))];
+        cx.globalAlpha = s.t ? 1 : 0.35;
+        cx.fillRect(x, y, Math.max(1, bw - 0.5), h - y);
+      });
+      cx.globalAlpha = 1;
+    };
+
+    addEventListener('frontdoor:read', (e) => {
+      const r = (e as CustomEvent).detail;
+      const t = performance.now(), dt = (t - lastT) / 1000;
+      lastT = t;
+      if (r.touches) touched += dt;
+      if (['stroking', 'petting', 'swiping'].includes(r.detail)) stroked += dt;
+      if (['holding', 'cradling'].includes(r.detail)) held += dt;
+      if (r.jabs > lastJ) pokes += r.jabs - lastJ;
+      lastJ = r.jabs;
+      if (r.detail !== 'resting') counts[r.detail] = (counts[r.detail] || 0) + dt;
+      acc += dt;
+      if (acc < 0.5) return;
+      acc = 0;
+      samples.push({ m: r.local, t: r.touches > 0 });
+      if (samples.length > 180) samples.shift();
+      out('touched', `${Math.round(touched)} s`); out('stroked', `${Math.round(stroked)} s`);
+      out('held', `${Math.round(held)} s`); out('pokes', String(pokes));
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      out('mostly', top ? top[0] : 'resting');
+      draw();
+    });
+  }
+</script>
+
+<style>
+  .visit { border: 1px dashed var(--line); border-radius: 8px; padding: 16px 18px; background: #1b1c18e6; }
+  h3 { font-size: 15px; color: var(--yellow); margin: 0 0 4px; }
+  canvas { display: block; width: 100%; height: 70px; margin: 10px 0 8px; background: #141511; border-radius: 4px; }
+  .stats { display: flex; gap: 18px; flex-wrap: wrap; color: var(--dim); }
+  .stats b { color: var(--ink); font-weight: 500; }
+  .note-line { color: var(--dim); margin: 8px 0 0; font-size: 12.5px; }
+</style>

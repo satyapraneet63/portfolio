@@ -1,4 +1,5 @@
 ---
+stage: tested
 title: "Puffball v1"
 subtitle: "A robot that gets squeezed"
 series: Touch
@@ -33,7 +34,7 @@ interactive: puffball-v1   # the "squeeze it" explainer, shown under the title
 
 > Then I asked who squeezes small creatures, and why. Most commonly, a kitten or a hamster, out of cute aggression. That flipped my perspective, from a robot that squeezes you to a robot that gets squeezed.
 
-Puffball is a palm-sized soft robot: an 80 mm ball with a fabric-on-foam dome on top and four pneumatic silicone legs underneath. You squeeze the dome and it chirps back, a rising squeal from a piezo, while the LED matrix on the Arduino shows how hard you squeezed. It was supposed to waddle away from you on those legs. It doesn't yet. It wobbles.
+Puffball is a palm-sized soft robot: an 80 mm ball with a fabric-on-foam dome on top and four pneumatic silicone legs underneath. You <span data-k="touch">squeeze the dome</span> and it <span data-k="resp">chirps back</span>, a rising squeal from a piezo, while the LED matrix on the Arduino shows <span data-k="sense">how hard you squeezed</span>. It was supposed to waddle away from you on those legs. It doesn't yet. It wobbles.
 
 It's characterised as a helpless, waddling victim. The feeling I wanted people to have was amusement and a little pity.
 
@@ -178,7 +179,7 @@ Puffball plays on empathy, as cute robots do. Takayuki Todo's *Dynamics of a Dog
 
 For the legs: valves that can hold a leg's air, fewer joints and shorter tubing, accordion or telescopic legs (simulated first), and an asymmetric body or directional feet. Then a microphone to hear a clap and move, ignored while the pumps run so it doesn't hear itself. Then two, to turn towards the sound.
 
-For touch, which is the part I care about more now: the sensor already separates light, medium and firm, so the next step is different responses to petting, holding and squeezing, and a trust spectrum built from logged interactions.
+For touch, which is the part I care about more now: the sensor already separates light, medium and firm, so the next step is <span data-k="resp">different responses</span> to <span data-k="touch">petting, holding and squeezing</span>, and a trust spectrum built from <span data-k="sense">logged interactions</span>.
 
 > At first it does not squeal until a hard press. Later, even a light touch spooks it. Then it goes from being an agent of release to an active participant, creating connection rather than a one-note feeling of pity.
 

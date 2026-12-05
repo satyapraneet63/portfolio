@@ -1,0 +1,82 @@
+@use "variables" as *;
+
+// Article pages: the "hybrid" layout. A paper sheet sits on the graph paper.
+// Inside it, the text column has two margins:
+//   left  = where you are: § section numbers (plus an optional short word per
+//           section, from `sections:` in front matter)
+//   right = what I'd say about the text: margin notes level with their
+//           sentence (<Sidenote>), and the page's rail (series, links...)
+// Below $wide the margins fold away: notes open with a tap on their number,
+// and the rail moves under the text.
+
+.sheet {
+  position: relative; margin: 8px 0 48px;
+  background: #24251fd9; border-radius: 4px;
+  box-shadow: 0 0 0 1px #33342b, 0 30px 80px -40px #000;
+  padding: clamp(20px, 3vw, 40px) clamp(18px, 3vw, 44px) 40px clamp(30px, 4.6vw, 64px);
+}
+// The red margin rule of a notebook page, in Monokai pink.
+.sheet::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: clamp(14px, 2.4vw, 30px);
+  border-left: 1px solid color-mix(in srgb, var(--pink) 45%, transparent);
+}
+
+.prose { --col: 66ch; --note: 250px; --gut: 44px; --lm: 150px; position: relative; counter-reset: sec; }
+.prose > * { max-width: var(--col); }
+.prose > h2 { counter-increment: sec; }
+.prose > h2::before { content: "§" counter(sec) " "; font: 500 14px var(--font-mono); color: var(--dim); }
+.prose > h2::after { display: block; margin-top: 6px; font: 12.5px/1.45 var(--font-mono); color: var(--orange); }
+
+// Margin notes
+.mk {
+  font: 600 11px var(--font-mono); color: var(--purple); background: none; cursor: pointer;
+  vertical-align: super; line-height: 0; padding: 0 2px; margin: 0 0 0 1px; border: 0; border-radius: 3px; min-height: 0;
+}
+.mk.lit, .note.lit { background: color-mix(in srgb, var(--purple) 22%, transparent); }
+.note {
+  display: none; font-size: 14.5px; line-height: 1.55; color: var(--dim);
+  border-left: 2px dashed var(--c, var(--purple)); transition: background .2s;
+}
+.note > b:first-child { display: block; font: 500 12.5px var(--font-mono); color: var(--c, var(--purple)); margin-bottom: 3px; }
+
+.rail-top { display: none; }
+.rail-end { margin-top: 32px; }
+
+@media (max-width: #{$wide - 1px}) {
+  .mk { border: 1px solid var(--purple); padding: 1px 5px; margin-left: 3px; border-radius: 9px; vertical-align: 2px; line-height: 1; }
+  .note.open {
+    display: block; margin: 8px 0 4px; padding: 10px 12px; border-radius: 0 6px 6px 0;
+    background: color-mix(in srgb, var(--purple) 7%, transparent); animation: note-drop .2s ease-out;
+  }
+  .prose > h2 { margin-top: 40px; }
+}
+@keyframes note-drop { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (min-width: $wide) {
+  .prose {
+    padding-left: var(--lm); padding-right: calc(var(--note) + var(--gut));
+    max-width: calc(var(--lm) + var(--col) + var(--gut) + var(--note));
+  }
+  .prose > * { max-width: none; }
+  .prose > h2 { position: relative; border-top: 1px dashed var(--line); padding-top: 14px; }
+  .prose > h2::before { position: absolute; right: calc(100% + 18px); top: calc(14px + .35em); font-size: 15px; }
+  .prose > h2::after {
+    position: absolute; right: calc(100% + 18px); top: calc(14px + 2.3em);
+    width: calc(var(--lm) - 22px); margin: 0; text-align: right;
+  }
+  .note {
+    display: block; float: right; clear: right; width: var(--note);
+    margin: 6px calc(-1 * (var(--note) + var(--gut))) 18px 0; padding: 2px 0 2px 14px;
+  }
+  .rail-top { display: block; float: right; clear: right; width: var(--note); margin: 0 calc(-1 * (var(--note) + var(--gut))) 18px 0; }
+  .rail-end { display: none; }
+  // Wide pieces (figures, code-compare, the STL viewer) run across both margins.
+  .prose > .wide, .prose > .code-compare, .prose > figure.post-figure, .prose > .chapters {
+    clear: both;
+    margin-left: calc(-1 * var(--lm) + 10px); margin-right: calc(-1 * (var(--note) + var(--gut)));
+  }
+}
+@media (min-width: $wide) and (max-width: 1180px) {
+  .prose { --note: 200px; --gut: 30px; --lm: 118px; }
+}
+@media (prefers-reduced-motion: reduce) { .note.open { animation: none; } }

@@ -4,9 +4,10 @@
 import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import Timeline from '../../components/Timeline.astro';
+import LinkedRefs from '../../components/LinkedRefs.astro';
 import PuffballExplainer from '../../components/puffball-explainer/PuffballExplainer.astro';
 import { getNotebook } from '../../lib/notebook';
-import { getProjects, seriesOf } from '../../lib/projects';
+import { getProjects, seriesOf, badges } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const all = await getProjects();
@@ -37,13 +38,17 @@ const rows: (Row | false | undefined | '')[] = [
   d.code && { label: 'code', value: d.code.replace(/^https:\/\/github\.com\/[^/]+\//, ''), href: d.code },
 ];
 const meta = rows.filter(Boolean) as Row[];
-const kicker = `${project.label}${d.status === 'live' ? ' · live' : ''}${wip ? ' · work in progress' : ''}`;
+const kicker = `${project.label}${wip ? ' · work in progress' : ''}`;
+const colourKey = (project.body ?? '').includes('data-k=');
+const hasRefs = /references/i.test(project.body ?? '');
 ---
-<ArticleLayout title={d.title} image={d.image} kicker={kicker}
+<ArticleLayout title={d.title} image={d.image} kicker={kicker} stages={badges(d)}
+               colourKey={colourKey} sections={d.sections}
                lede={d.subtitle} summary={d.summary} meta={meta}>
   {d.interactive === 'puffball-v1' && <PuffballExplainer slot="hero" />}
   {wip && <p class="wip-note">Work in progress: this chapter is still being written, so expect gaps and changes.</p>}
   <Content />
+  {hasRefs && <LinkedRefs />}
   <Fragment slot="after">
     {entries.length > 0 && <h2 class="after-h">Notebook entries</h2>}
     <Timeline entries={entries} />

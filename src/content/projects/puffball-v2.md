@@ -1,4 +1,5 @@
 ---
+stage: sketch
 title: "Puffball v2"
 subtitle: "What is a squeeze trying to say?"
 series: Touch
